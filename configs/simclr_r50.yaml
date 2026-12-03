@@ -1,0 +1,4 @@
+# supervised fine-tuning from the SimCLR backbone
+_base_: base.yaml
+name: simclr_r50
+init_backbone: runs/simclr_pretrain_r50/backbone.pt

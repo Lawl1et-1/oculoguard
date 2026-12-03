@@ -1,0 +1,16 @@
+# synthetic data, ~1 minute end to end
+_base_: base.yaml
+name: smoke
+source: synth_src
+arch: resnet18
+epochs: 2
+batch_size: 16
+eval_sets: [synth_src/val, synth_src/test, synth_ext/test]
+mc_samples: 5
+ssl_pool: [synth_src/train]
+ssl_size: 128
+ssl_batch_size: 16
+ssl_epochs: 1
+ssl_lr: 3.0e-4
+ssl_weight_decay: 1.0e-4
+ssl_tau: 0.2

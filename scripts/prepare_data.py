@@ -1,0 +1,170 @@
+"""Build preprocessed caches from raw downloads.
+
+    python scripts/prepare_data.py aptos idrid messidor2 eyepacs [--size 256] [--variants crop clahe]
+
+Raw data is expected under data/raw/<dataset>/ (see DATA.md). Each adapter returns a
+DataFrame with columns: id, path, grade (-1 if unlabelled), split, plus any metadata.
+Images are read, circularly cropped, resized and disc-masked (src/oculoguard/preprocess.py),
+then stacked into data/processed/<dataset>/<variant>_<size>.npy.
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from tqdm import tqdm
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from oculoguard.data import DATA_DIR, PROC_DIR, stratified_split  # noqa: E402
+from oculoguard.preprocess import preprocess_file  # noqa: E402
+
+RAW = DATA_DIR / "raw"
+IMG_EXT = {".png", ".jpg", ".jpeg", ".tif", ".tiff", ".bmp", ".JPG", ".PNG", ".TIF"}
+
+
+def index_images(root: Path) -> dict[str, Path]:
+    """Map lower-case file stem -> path for every image below root (first hit wins)."""
+    out: dict[str, Path] = {}
+    for p in sorted(root.rglob("*")):
+        if p.suffix in IMG_EXT and p.is_file():
+            out.setdefault(p.stem.lower(), p)
+    return out
+
+
+def find_csv(root: Path, *needles: str) -> Path:
+    cands = [p for p in root.rglob("*.csv") if all(n.lower() in p.name.lower() for n in needles)]
+    if not cands:
+        raise FileNotFoundError(f"no csv matching {needles} under {root}")
+    return sorted(cands, key=lambda p: len(str(p)))[0]
+
+
+def attach_paths(df: pd.DataFrame, root: Path) -> pd.DataFrame:
+    idx = index_images(root)
+    df["path"] = [idx.get(str(i).lower()) for i in df["id"]]
+    missing = df["path"].isna().sum()
+    if missing:
+        print(f"  warning: {missing} ids without an image file (dropped)")
+    return df.dropna(subset=["path"]).reset_index(drop=True)
+
+
+# ------------------------------------------------------------------ adapters
+def aptos(root: Path) -> pd.DataFrame:
+    tr = pd.read_csv(find_csv(root, "train"))
+    tr = tr.rename(columns={"id_code": "id", "diagnosis": "grade"})
+    tr["split"] = stratified_split(tr["grade"].values, seed=2019)
+    parts = [tr[["id", "grade", "split"]]]
+    try:
+        te = pd.read_csv(find_csv(root, "test")).rename(columns={"id_code": "id"})
+        if "diagnosis" not in te.columns:
+            te["grade"], te["split"] = -1, "unlabeled"
+            parts.append(te[["id", "grade", "split"]])
+    except FileNotFoundError:
+        pass
+    return attach_paths(pd.concat(parts, ignore_index=True), root)
+
+
+def idrid(root: Path) -> pd.DataFrame:
+    """IDRiD 'B. Disease Grading': training (413) + testing (103) label CSVs, all used as external test."""
+    frames = []
+    for needle in ("training", "testing"):
+        try:
+            f = find_csv(root, needle)
+        except FileNotFoundError:
+            continue
+        d = pd.read_csv(f)
+        d = d.loc[:, ~d.columns.str.startswith("Unnamed")]
+        d.columns = [c.strip() for c in d.columns]
+        d = d.rename(columns={"Image name": "id", "Retinopathy grade": "grade", "Risk of macular edema": "dme_risk"})
+        d["source_split"] = needle
+        frames.append(d)
+    df = pd.concat(frames, ignore_index=True).dropna(subset=["id"])
+    df["grade"] = df["grade"].astype(int)
+    df["split"] = "test"
+    return attach_paths(df, root)
+
+
+def messidor2(root: Path) -> pd.DataFrame:
+    """Messidor-2 with the adjudicated grades of Krause et al. (2018); ungradable images excluded."""
+    f = find_csv(root, "messidor")
+    d = pd.read_csv(f)
+    d = d.rename(columns={"image_id": "id", "id_code": "id", "adjudicated_dr_grade": "grade", "diagnosis": "grade"})
+    d["id"] = d["id"].astype(str).str.replace(r"\.(png|jpg|jpeg|tif|JPG)$", "", regex=True)
+    if "adjudicated_gradable" in d.columns:
+        n0 = len(d)
+        d = d[d["adjudicated_gradable"] == 1]
+        print(f"  dropped {n0 - len(d)} ungradable images")
+    d = d.dropna(subset=["grade"])
+    d["grade"] = d["grade"].astype(int)
+    d["split"] = "test"
+    return attach_paths(d, root)
+
+
+def eyepacs(root: Path, n: int = 5000, seed: int = 2015) -> pd.DataFrame:
+    """EyePACS 2015 (Kaggle DR detection): a stratified random subset of n labelled images as a 3rd external set."""
+    f = find_csv(root, "trainlabels")
+    d = pd.read_csv(f).rename(columns={"image": "id", "level": "grade"})
+    d = attach_paths(d, root)
+    if len(d) > n:
+        d = d.groupby("grade", group_keys=False).apply(
+            lambda g: g.sample(n=max(1, round(n * len(g) / len(d))), random_state=seed))
+    d["split"] = "test"
+    return d.reset_index(drop=True)
+
+
+def synthetic(root: Path) -> pd.DataFrame:
+    d = pd.read_csv(root / "labels.csv")
+    return attach_paths(d, root)
+
+
+ADAPTERS = {"aptos": aptos, "idrid": idrid, "messidor2": messidor2, "eyepacs": eyepacs,
+            "synth_src": synthetic, "synth_ext": synthetic}
+
+
+def _work(args):
+    path, size, variant = args
+    try:
+        return preprocess_file(str(path), size, variant)
+    except Exception as e:  # unreadable file -> black image, flagged in meta
+        print(f"  error {path}: {e}")
+        return None
+
+
+def build(name: str, size: int, variants: list[str], workers: int) -> None:
+    root = RAW / name
+    print(f"[prepare] {name} from {root}")
+    df = ADAPTERS[name](root)
+    out = PROC_DIR / name
+    out.mkdir(parents=True, exist_ok=True)
+    for variant in variants:
+        arr = np.lib.format.open_memmap(out / f"{variant}_{size}.npy", mode="w+", dtype=np.uint8,
+                                        shape=(len(df), size, size, 3))
+        ok = np.ones(len(df), bool)
+        jobs = [(p, size, variant) for p in df["path"]]
+        with ProcessPoolExecutor(workers) as ex:
+            for i, img in enumerate(tqdm(ex.map(_work, jobs, chunksize=8), total=len(jobs), desc=variant)):
+                if img is None:
+                    ok[i] = False
+                else:
+                    arr[i] = img
+        arr.flush()
+        del arr
+        df[f"ok_{variant}"] = ok
+    df["path"] = df["path"].map(lambda p: str(Path(p).relative_to(RAW)))
+    df.to_csv(out / "meta.csv", index=False)
+    print(f"  {len(df)} images; grade counts: {df['grade'].value_counts().sort_index().to_dict()}; "
+          f"splits: {df['split'].value_counts().to_dict()}")
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("datasets", nargs="+", choices=list(ADAPTERS))
+    ap.add_argument("--size", type=int, default=256)
+    ap.add_argument("--variants", nargs="+", default=["crop", "clahe"])
+    ap.add_argument("--workers", type=int, default=6)
+    a = ap.parse_args()
+    for name in a.datasets:
+        build(name, a.size, a.variants, a.workers)

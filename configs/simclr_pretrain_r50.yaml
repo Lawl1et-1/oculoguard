@@ -1,0 +1,9 @@
+_base_: base.yaml
+name: simclr_pretrain_r50
+ssl_pool: [aptos/train, aptos/unlabeled]   # source domain only (pure DG)
+ssl_size: 160
+ssl_batch_size: 64
+ssl_epochs: 60
+ssl_lr: 3.0e-4
+ssl_weight_decay: 1.0e-4
+ssl_tau: 0.2

@@ -1,0 +1,3 @@
+_base_: base.yaml
+name: camera_aug_r50
+aug: camera

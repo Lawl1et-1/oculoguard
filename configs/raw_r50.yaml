@@ -1,0 +1,4 @@
+# preprocessing ablation: circular crop only + ImageNet normalisation
+_base_: base.yaml
+name: raw_r50
+norm: imagenet

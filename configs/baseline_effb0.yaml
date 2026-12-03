@@ -1,0 +1,5 @@
+_base_: base.yaml
+name: baseline_effb0
+arch: efficientnet_b0
+batch_size: 48
+lr: 1.0e-3

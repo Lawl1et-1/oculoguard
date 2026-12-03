@@ -1,0 +1,5 @@
+# preprocessing ablation: CLAHE cache + ImageNet normalisation instead of Ben Graham
+_base_: base.yaml
+name: clahe_r50
+cache_variant: clahe
+norm: imagenet

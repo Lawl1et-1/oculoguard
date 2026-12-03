@@ -1,0 +1,27 @@
+# Shared defaults. Experiment configs override keys via `_base_: base.yaml`.
+name: base
+source: aptos
+arch: resnet50            # resnet50 | efficientnet_b0 | resnet18
+pretrained: true          # ImageNet-1k weights from timm
+init_backbone: null       # path to a self-supervised backbone (overrides ImageNet weights)
+drop_rate: 0.3            # dropout before the classifier (also used for MC-dropout)
+cache_variant: crop       # crop | clahe   (offline preprocessing, data/processed)
+cache_size: 256
+input_size: 224
+norm: ben                 # ben (Ben Graham, on GPU after augmentation) | imagenet
+aug: standard             # none | standard | camera
+epochs: 15
+warmup_epochs: 1
+batch_size: 32
+eval_batch_size: 64
+lr: 3.0e-4
+weight_decay: 1.0e-4
+label_smoothing: 0.0
+class_weighted: false
+amp: true
+deterministic: true
+seed: 0
+limit: null               # cap images per split (smoke tests)
+mc_samples: 20
+eval_sets: [aptos/val, aptos/test, idrid/test, messidor2/test, eyepacs/test]
+tta_modes: [none, bn_adapt, tent]
