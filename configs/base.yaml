@@ -23,5 +23,5 @@ deterministic: true
 seed: 0
 limit: null               # cap images per split (smoke tests)
 mc_samples: 20
-eval_sets: [aptos/val, aptos/test, idrid/test, messidor2/test, eyepacs/test]
+eval_sets: [aptos/val, aptos/test, idrid/test, eyepacs/test]
 tta_modes: [none, bn_adapt, tent]

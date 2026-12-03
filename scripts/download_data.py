@@ -1,6 +1,6 @@
 """Download raw datasets with the Kaggle API into data/raw/<dataset>/.
 
-    python scripts/download_data.py aptos idrid messidor2 eyepacs
+    python scripts/download_data.py aptos idrid eyepacs
 
 Needs ~/.kaggle/kaggle.json (Kaggle > Settings > Create New Token). For APTOS you must
 also accept the competition rules once on kaggle.com. Sources, licences and citation
@@ -22,10 +22,10 @@ RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
 SOURCES = {
     # name: (kind, slug, optional file list)
     "aptos": ("competition", "aptos2019-blindness-detection", None),
-    "idrid": ("dataset", "mariaherrerot/idrid-dataset", None),
-    "messidor2": ("dataset", "mariaherrerot/messidor2preprocess", None),
-    # EyePACS 2015 resized to 1024 px (the original release is ~88 GB)
-    "eyepacs": ("dataset", "benjaminwarner/resized-2015-2019-blindness-detection-images", None),
+    # IDRiD in its official folder layout (A segmentation, B grading, C localisation), CC BY 4.0, 1.0 GB
+    "idrid": ("dataset", "aaryapatel98/indian-diabetic-retinopathy-image-dataset", None),
+    # EyePACS 2015 train set resized to 1024 px (the original release is ~88 GB); 7.8 GB
+    "eyepacs": ("dataset", "tanlikesmath/diabetic-retinopathy-resized", None),
 }
 
 
