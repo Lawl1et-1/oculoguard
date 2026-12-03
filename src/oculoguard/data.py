@@ -81,6 +81,17 @@ def stratified_split(labels: np.ndarray, fracs=(0.7, 0.15, 0.15), seed: int = 20
     return out
 
 
+def eyepacs_subset(labels: pd.DataFrame, n: int = 5000, seed: int = 2015) -> pd.DataFrame:
+    """Stratified (proportional) random subset of the EyePACS 2015 training labels.
+
+    `labels` has columns image, level. Used by both download and preparation so that
+    exactly the same images are extracted and cached.
+    """
+    frac = n / len(labels)
+    parts = [g.sample(n=max(1, round(frac * len(g))), random_state=seed) for _, g in labels.groupby("level")]
+    return pd.concat(parts).sort_values("image").reset_index(drop=True)
+
+
 def iterate(split: Split, batch_size: int, device, *, shuffle: bool = False,
             g: torch.Generator | None = None, drop_last: bool = False):
     """Yield (uint8 NHWC batch on device, labels on device, indices)."""

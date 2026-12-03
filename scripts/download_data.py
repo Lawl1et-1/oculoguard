@@ -12,12 +12,15 @@ treated as data only (nothing in them is executed).
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 import zipfile
 from pathlib import Path
 
-RAW = Path(__file__).resolve().parents[1] / "data" / "raw"
+ROOT = Path(__file__).resolve().parents[1]
+RAW = ROOT / "data" / "raw"
+sys.path.insert(0, str(ROOT / "src"))
 
 SOURCES = {
     # name: (kind, slug, optional file list)
@@ -27,6 +30,24 @@ SOURCES = {
     # EyePACS 2015 train set resized to 1024 px (the original release is ~88 GB); 7.8 GB
     "eyepacs": ("dataset", "tanlikesmath/diabetic-retinopathy-resized", None),
 }
+
+
+def eyepacs_members(dest: Path):
+    """Only extract the label CSVs and the 5,000 sampled images of resized_train/ (saves ~7 GB)."""
+    import pandas as pd
+    from oculoguard.data import eyepacs_subset
+    labels = dest / "trainLabels.csv"
+    if not labels.exists():
+        kaggle("datasets", "download", "-d", SOURCES["eyepacs"][1], "-f", "trainLabels.csv", "-p", str(dest))
+    keep = set(eyepacs_subset(pd.read_csv(labels))["image"].str.lower())
+
+    def want(name: str) -> bool:
+        p = Path(name)
+        return p.suffix == ".csv" or (p.parent.name == "resized_train" and p.stem.lower() in keep)
+    return want
+
+
+MEMBER_FILTERS = {"eyepacs": eyepacs_members}
 
 
 def kaggle(*args):
@@ -47,14 +68,17 @@ def fetch(name: str) -> None:
             kaggle("datasets", "download", "-d", slug, "-f", f, "-p", str(dest))
     else:
         kaggle("datasets", "download", "-d", slug, "-p", str(dest))
+    want = MEMBER_FILTERS[name](dest) if name in MEMBER_FILTERS else (lambda _n: True)
     for z in dest.glob("*.zip"):
         print(f"extracting {z.name}")
         with zipfile.ZipFile(z) as zf:
-            for m in zf.infolist():  # refuse path traversal
+            members = [m for m in zf.infolist() if not m.is_dir() and want(m.filename)]
+            for m in members:  # refuse path traversal
                 target = (dest / m.filename).resolve()
-                if not str(target).startswith(str(dest.resolve())):
+                if not str(target).startswith(str(dest.resolve()) + os.sep):
                     raise RuntimeError(f"unsafe path in archive: {m.filename}")
-            zf.extractall(dest)
+            zf.extractall(dest, members=members)
+            print(f"  extracted {len(members)} of {len(zf.infolist())} entries")
         z.unlink()
 
 

@@ -19,7 +19,7 @@ import pandas as pd
 from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from oculoguard.data import DATA_DIR, PROC_DIR, stratified_split  # noqa: E402
+from oculoguard.data import DATA_DIR, PROC_DIR, eyepacs_subset, stratified_split  # noqa: E402
 from oculoguard.preprocess import preprocess_file  # noqa: E402
 
 RAW = DATA_DIR / "raw"
@@ -69,10 +69,11 @@ def aptos(root: Path) -> pd.DataFrame:
 
 def idrid(root: Path) -> pd.DataFrame:
     """IDRiD 'B. Disease Grading': training (413) + testing (103) label CSVs, all used as external test."""
+    root = sorted(p for p in root.rglob("*Disease Grading") if p.is_dir())[-1]  # innermost grading folder
     frames = []
     for needle in ("training", "testing"):
         try:
-            f = find_csv(root, needle)
+            f = find_csv(root, "disease grading", needle)
         except FileNotFoundError:
             continue
         d = pd.read_csv(f)
@@ -103,16 +104,12 @@ def messidor2(root: Path) -> pd.DataFrame:
     return attach_paths(d, root)
 
 
-def eyepacs(root: Path, n: int = 5000, seed: int = 2015) -> pd.DataFrame:
-    """EyePACS 2015 (Kaggle DR detection): a stratified random subset of n labelled images as a 3rd external set."""
-    f = find_csv(root, "trainlabels")
-    d = pd.read_csv(f).rename(columns={"image": "id", "level": "grade"})
-    d = attach_paths(d, root)
-    if len(d) > n:
-        d = d.groupby("grade", group_keys=False).apply(
-            lambda g: g.sample(n=max(1, round(n * len(g) / len(d))), random_state=seed))
+def eyepacs(root: Path) -> pd.DataFrame:
+    """EyePACS 2015 (Kaggle DR detection, 1024 px resized copy): stratified 5,000-image subset as external test."""
+    labels = pd.read_csv(root / "trainLabels.csv")
+    d = eyepacs_subset(labels).rename(columns={"image": "id", "level": "grade"})
     d["split"] = "test"
-    return d.reset_index(drop=True)
+    return attach_paths(d, root / "resized_train")
 
 
 def synthetic(root: Path) -> pd.DataFrame:
