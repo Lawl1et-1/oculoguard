@@ -59,13 +59,18 @@ def clahe(img: np.ndarray, clip: float = 2.0, grid: int = 8) -> np.ndarray:
     return out * disc_mask(img.shape[0])[..., None]
 
 
-def ben_graham_np(img: np.ndarray, sigma_frac: float = 1 / 30) -> np.ndarray:
-    """Reference Ben Graham local-colour normalisation on an RGB uint8 square image."""
+def ben_graham_np(img: np.ndarray, sigma_frac: float = 1 / 30, thresh: int = 8, erode_frac: float = 0.02) -> np.ndarray:
+    """Reference FOV-aware Ben Graham normalisation (mirrors gpu_ops.ben_graham) on RGB uint8."""
+    x = img.astype(np.float32) / 255
+    m = (x.max(-1) > thresh / 255).astype(np.float32)
+    k = max(1, int(round(erode_frac * img.shape[0]))) * 2 + 1
+    m = cv2.erode(m, np.ones((k, k), np.uint8))
     sigma = img.shape[0] * sigma_frac
-    blur = cv2.GaussianBlur(img, (0, 0), sigma)
-    out = cv2.addWeighted(img, 4, blur, -4, 128)
-    mask = disc_mask(img.shape[0], 0.5 * 0.95)[..., None]
-    return np.where(mask > 0, out, 128).astype(np.uint8)
+    num = cv2.GaussianBlur(x * m[..., None], (0, 0), sigma)
+    den = np.maximum(cv2.GaussianBlur(m, (0, 0), sigma), 1e-3)[..., None]
+    out = np.clip(4 * x - 4 * num / den + 0.5, 0, 1)
+    out = out * m[..., None] + 0.5 * (1 - m[..., None])
+    return (out * 255).round().astype(np.uint8)
 
 
 def load_rgb(path: str) -> np.ndarray:

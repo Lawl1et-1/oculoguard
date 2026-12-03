@@ -1,0 +1,5 @@
+# SimCLR init + camera-shift augmentation combined
+_base_: base.yaml
+name: simclr_camera_r50
+init_backbone: runs/simclr_pretrain_r50/backbone.pt
+aug: camera

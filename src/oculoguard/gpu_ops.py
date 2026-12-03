@@ -62,12 +62,29 @@ def gaussian_blur(x: torch.Tensor, sigma: float) -> torch.Tensor:
     return x
 
 
+def fov_mask(x: torch.Tensor, thresh: float = 0.03, erode_frac: float = 0.02) -> torch.Tensor:
+    """Per-image field-of-view mask (N,1,H,W) from non-black pixels, slightly eroded.
+
+    Handles truncated discs (flat top/bottom edges, common in IDRiD and APTOS),
+    which a fixed circular mask does not.
+    """
+    m = (x.amax(1, keepdim=True) > thresh).float()
+    k = max(1, int(round(erode_frac * x.shape[-1]))) * 2 + 1
+    return -F.max_pool2d(-m, k, stride=1, padding=k // 2)  # erosion = min-pool
+
+
 def ben_graham(x: torch.Tensor, sigma_frac: float = 1 / 30) -> torch.Tensor:
-    """Ben Graham normalisation on float [0,1] NCHW; output roughly in [0,1], 0.5 outside disc."""
+    """FOV-aware Ben Graham normalisation on float [0,1] NCHW.
+
+    out = 4*x - 4*local_mean + 0.5 inside the field of view, 0.5 outside, where
+    local_mean = G*(x*m) / G*m (normalised convolution), so the black background does
+    not leak into the local mean and create bright/dark halos at the FOV border.
+    """
     size = x.shape[-1]
-    blur = gaussian_blur(x, size * sigma_frac)
-    out = (4 * x - 4 * blur + 0.5).clamp_(0, 1)
-    m = circle_mask(size, x.device, 0.5 * 0.95)
+    m = fov_mask(x)
+    sigma = size * sigma_frac
+    local = gaussian_blur(x * m, sigma) / gaussian_blur(m, sigma).clamp_min(1e-3)
+    out = (4 * x - 4 * local + 0.5).clamp_(0, 1)
     return out * m + 0.5 * (1 - m)
 
 
@@ -164,7 +181,11 @@ def photometric(x: torch.Tensor, level: str, g: torch.Generator | None) -> torch
     # sensor noise
     noise_std = torch.where(_bern(n, 0.3, g, dev), _u(n, 0.0, 0.04, g, dev), torch.zeros(n, device=dev))
     x = x + torch.randn(x.shape, generator=g, device=dev) * noise_std.view(n, 1, 1, 1)
-    return x.clamp(0, 1) * mask
+    # truncated field of view: some cameras cut the top/bottom of the disc (e.g. IDRiD)
+    cut = torch.where(_bern(n, 0.3, g, dev), _u(n, 0.0, 0.15, g, dev), torch.zeros(n, device=dev))
+    rows = torch.arange(size, device=dev, dtype=torch.float32).view(1, size) / size
+    band = ((rows >= cut.view(n, 1)) & (rows < 1 - cut.view(n, 1))).float().view(n, 1, size, 1)
+    return x.clamp(0, 1) * mask * band
 
 
 def prepare_batch(batch_u8: torch.Tensor, *, aug: str, norm: str, out_size: int, g: torch.Generator | None) -> torch.Tensor:
