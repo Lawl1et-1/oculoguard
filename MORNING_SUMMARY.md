@@ -1,79 +1,55 @@
-# Morning summary (2026-12-08, stopped 07:45 for PC shutdown)
+# Status summary (updated 2026-12-08, after all runs)
+
+> The first version of this file (07:45) had wrong IDRiD numbers, because of the id-collision
+> bug fixed in issue #6. Everything below is from after the fix.
 
 ## What finished
 
 | Step | Status |
 |---|---|
-| Data: APTOS (2,563/550/549 + 1,928 unlabelled), IDRiD 516, EyePACS 5,000 | ✅ cached |
-| Baseline ResNet50 (5 seeds, with BN-adapt and Tent) | ✅ |
-| Crop-only, CLAHE, EfficientNet-B0 (3 seeds each) | ✅ |
-| Camera-shift augmentation (3 seeds, with BN-adapt and Tent) | ✅ |
-| SimCLR pretraining | ⏸️ stopped at epoch 92/100; epoch-90 checkpoint kept (DECISIONS C2) |
-| SimCLR fine-tune, SimCLR + camera aug (3 seeds each) | ❌ not started (~1 h) |
-| Final analysis, Grad-CAM, README results, demo check | ❌ not done (interim analysis only) |
+| Data: APTOS (2,563/550/549 + 1,928 unlabelled), IDRiD 516, EyePACS 5,000 | ✅ |
+| 26 training runs: baseline ×5, crop-only, CLAHE, EfficientNet-B0, camera aug, SimCLR, SimCLR + camera aug (×3 each) | ✅ |
+| SimCLR pretraining | ✅ (epoch-90 checkpoint, DECISIONS C2) |
+| TTA (BN-adapt, Tent) on baseline and camera aug | ✅ |
+| Final analysis: tables, bootstrap CIs, gap, calibration, ensembles, risk-coverage, operating point | ✅ (PR #4, recomputed in PR #7) |
+| Grad-CAM border check and IDRiD lesion-mask check, image-quality analysis | ✅ |
+| README results section | ✅ |
+| Gradio demo checked end to end (local only) | ✅ (PR #5) |
 
-## Key results so far (interim, `results/interim_2026-12-08/`)
+## Key results
 
-QWK / AUC for referable DR (grade ≥ 2), mean ± std over seeds, no TTA:
-
-| | APTOS test (source) | IDRiD | EyePACS |
+| Baseline ResNet50 (5 seeds) | APTOS test | IDRiD | EyePACS |
 |---|---|---|---|
-| Baseline ResNet50 (5 seeds) | 0.899 ± 0.002 / 0.986 | 0.616 ± 0.024 / 0.856 | 0.393 ± 0.007 / 0.771 |
-| Camera-shift aug (3 seeds) | 0.917 ± 0.015 / 0.987 | 0.601 ± 0.005 / 0.861 | 0.434 ± 0.004 / 0.780 |
-| CLAHE (3 seeds) | 0.896 ± 0.011 / 0.987 | 0.629 ± 0.005 / 0.860 | 0.446 ± 0.017 / 0.780 |
-| Baseline, 5-model ensemble | 0.902 / 0.988 | 0.632 / 0.862 | 0.403 / 0.786 |
+| QWK | 0.899 ± 0.002 | 0.712 ± 0.030 | 0.393 ± 0.007 |
+| AUC referable | 0.986 ± 0.001 | 0.927 ± 0.007 | 0.771 ± 0.003 |
+| Sensitivity at a threshold frozen on APTOS val (90%) | 0.906 | 0.802 | **0.227** |
 
-1. **There is a large generalisation gap.** QWK drops by 0.28 on IDRiD and by 0.51 on EyePACS.
-2. **The decision threshold does not transfer.** A threshold set for 90% sensitivity on APTOS
-   validation gives 0.91 sensitivity on APTOS test, 0.82 on IDRiD and **0.23 on EyePACS**.
-   The model misses most referable DR in EyePACS.
-3. **Camera-shift augmentation and CLAHE help a little, on one dataset.** They raise EyePACS QWK
-   by about +0.05 (paired bootstrap CI excludes 0) and improve calibration, but they do **not**
-   improve IDRiD QWK or referable AUC.
-4. **Crop-only preprocessing and EfficientNet-B0** are no different from the baseline.
-5. **TTA (BN-adapt, Tent) is mixed.** EyePACS referable AUC improves by +0.020 (significant), and
-   BN-adapt lifts EyePACS sensitivity at the frozen threshold from 0.23 to 0.62. However,
-   calibration gets **worse** on IDRiD (ECE +0.07, significant) and QWK does not improve.
-6. **Calibration:** temperature scaling and the ensemble lower ECE everywhere, but external
-   ECE stays at about 0.13–0.21 (APTOS: 0.04–0.05).
-7. **Uncertainty:**
-   - Errors are flagged well on the source (AUROC about 0.84) and less well externally (0.65–0.72).
-   - Last-layer MC-dropout adds nothing over softmax entropy.
-   - Uncertainty partly detects the IDRiD shift (AUROC about 0.73) but **not the EyePACS shift
-     (about 0.47–0.52)**: there the model is confidently wrong.
-8. **Image quality does not explain the errors.** Sharpness is barely correlated with errors
-   (|ρ| < 0.08).
-9. **Grad-CAM (baseline seed 0, IDRiD lesion masks):**
-   - The heat map puts 1.56× more mass on lesions than a uniform map would.
-   - Its peak lands on a lesion 48% of the time, against 18% for a random point.
-   - The optic disc is not used as a shortcut.
+- **What helped, a little.** Camera-shift augmentation and CLAHE give about +0.05 QWK on EyePACS.
+  BN-adapt and Tent give about +0.02 referable AUC on both external sets. Temperature scaling and
+  ensembles improve calibration.
+- **What did not help.** SimCLR (calibration only), SimCLR + camera aug (worse than camera aug
+  alone), EfficientNet-B0, last-layer MC-dropout. No method closes the EyePACS gap.
+- **Uncertainty.** It flags errors on the source and partly detects the IDRiD shift, but is
+  blind to the EyePACS shift: the model is confidently wrong there.
+- **Grad-CAM.** The maps focus on the retina, with lesions enriched about 1.5× over a uniform
+  map. There is no border or optic-disc shortcut.
 
-## Decisions taken overnight (details in DECISIONS.md)
+## Problems found and fixed today
 
-- **FOV-aware Ben Graham.** The textbook filter created halos on truncated discs (P2).
-- **fp32 and no channels_last.** On the GTX 1660 Ti, fp16 was 6× slower and channels_last was
-  6× slower for training (T4).
-- **TTA only on the baseline and camera-augmentation models,** to save about 3.5 h (C1).
-- **SimCLR epoch-90 checkpoint accepted on resume** (C2).
-
-## Problems
-
-- Tent and BN-adapt inference is unusually slow on this GPU (Tent about 14 img/s). Not investigated.
-- The PC shutdown interrupted the suite before the SimCLR comparison.
-
-## To resume (about 1.5 h in total)
-
-```bash
-cd D:/rayanportfolio/oculoguard
-bash scripts/resume_all.sh      # skips finished runs; uses the epoch-90 SimCLR checkpoint; ~1 h
-bash scripts/postprocess.sh     # final tables (1,000 bootstraps), Grad-CAM, lesions, quality; ~20 min
-```
-
-After that: fill in the README results section, check the Gradio demo locally
-(`python app/demo.py --exp baseline_r50`, no share link), then commit and push.
+1. **GPU memory spill.** After the reboot, PyTorch's cache spilled about 2 GB into shared system RAM
+   (the Windows driver does that instead of raising out-of-memory), making training 3× slower.
+   Fix: cap the allocator at 85% of VRAM (DECISIONS C4).
+2. **C: drive full.** It broke Gradio uploads. The system pip cache was purged with your approval;
+   the demo now keeps uploads on D: (DECISIONS C5, PR #5).
+3. **IDRiD id-collision bug.** The 103 official test-set labels had been paired with training-set
+   images. Fixed, regression-tested, and only the IDRiD predictions were recomputed (DECISIONS C6, PR #7).
+   It had made the IDRiD gap look larger than it is and created a false "TTA hurts IDRiD calibration" finding.
 
 ## Recommended next steps
 
-- Higher resolution (384–512 px) for grade 1–2 lesions, which are likely invisible at 224 px on EyePACS.
-- Recalibrating the operating point on a small labelled target sample (the protocol of this study does not allow it).
-- Lesion-level supervision (IDRiD masks) or DINO/MoCo instead of small-batch SimCLR.
+- Train at 384–512 px; grade 1–2 lesions are likely invisible at 224 px on EyePACS.
+- Study recalibrating the operating point on a small labelled target sample. It is outside this
+  study's protocol, but it is the most direct fix for the 0.227 EyePACS sensitivity.
+- Use DINO/MoCo with more compute instead of small-batch SimCLR. Use the IDRiD lesion masks as
+  auxiliary supervision.
+- Add Messidor-2 if a licence becomes available.
