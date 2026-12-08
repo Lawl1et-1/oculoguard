@@ -58,3 +58,15 @@ def test_stratified_split_fractions():
     y = np.repeat(np.arange(5), 100)
     s = stratified_split(y)
     assert (s == "train").sum() == 350 and (s == "val").sum() == 75 and (s == "test").sum() == 75
+
+
+def test_processed_caches_have_unique_images():
+    """Regression test for issue #6: every cached row must point to a distinct image file."""
+    import pandas as pd
+    from oculoguard.data import PROC_DIR
+    for meta in PROC_DIR.glob("*/meta.csv"):
+        if meta.parent.name.endswith("_issue6"):
+            continue
+        m = pd.read_csv(meta)
+        assert m["path"].is_unique, f"{meta.parent.name}: duplicate image paths"
+        assert m["id"].is_unique, f"{meta.parent.name}: duplicate ids"
