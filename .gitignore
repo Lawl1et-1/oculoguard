@@ -13,3 +13,4 @@ kaggle.json
 .cache/
 results_smoke/
 logs_run_all.txt
+runs_smoke/

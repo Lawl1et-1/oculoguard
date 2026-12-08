@@ -129,6 +129,80 @@ def main(a):
     if ci_rows:
         pd.DataFrame(ci_rows).to_csv(res / "bootstrap_ci.csv", index=False)
 
+    # ------------------------------------------------ paired comparison vs the baseline
+    # Each method's probabilities are averaged over seeds 0-2, the baseline's over the same
+    # seeds, and the image-level bootstrap resamples the same indices for both, so the CI
+    # is for the *difference* (method - baseline). A CI excluding 0 = a difference that is
+    # robust to which test images were drawn (it does not cover all training randomness).
+    ref_exp = a.ref_exp
+    seeds3 = (0, 1, 2)
+
+    def seed_avg(exp, tta, s):
+        ps = [by_key.get((exp, k, tta, s)) for k in seeds3]
+        if any(p is None for p in ps):
+            return None, None
+        return np.mean([M.softmax(p["logits"]) for p in ps], 0), ps[0]["labels"]
+
+    def three(p, y):
+        pred = p.argmax(1)
+        return np.array([M.qwk(y, pred), M.safe_auc(y >= 2, p[:, 2:].sum(1)), M.ece(p.max(1), pred == y)])
+
+    pair_rows, rng = [], np.random.default_rng(0)
+    for s in sets:
+        pb, y = seed_avg(ref_exp, "none", s)
+        if pb is None:
+            continue
+        boot_idx = [rng.integers(0, len(y), len(y)) for _ in range(a.n_boot)]
+        base_boot = np.array([three(pb[i], y[i]) for i in boot_idx])
+        base_full = three(pb, y)
+        for (exp, tta) in sorted({(p["exp"], p["tta"]) for p in preds}):
+            if (exp, tta) == (ref_exp, "none") or exp.startswith("smoke"):
+                continue
+            pm, _ = seed_avg(exp, tta, s)
+            if pm is None:
+                continue
+            d = np.array([three(pm[i], y[i]) for i in boot_idx]) - base_boot
+            full = three(pm, y) - base_full
+            lo, hi = np.nanpercentile(d, 2.5, 0), np.nanpercentile(d, 97.5, 0)
+            row = {"exp": exp, "tta": tta, "set": s}
+            for j, k in enumerate(("qwk", "auc_referable", "ece")):
+                sig = "*" if (lo[j] > 0 or hi[j] < 0) else ""
+                row[f"d_{k}"] = f"{full[j]:+.3f} [{lo[j]:+.3f}, {hi[j]:+.3f}]{sig}"
+            pair_rows.append(row)
+    if pair_rows:
+        pr = pd.DataFrame(pair_rows)
+        pr.to_csv(res / "paired_vs_baseline.csv", index=False)
+        (res / "paired_vs_baseline.md").write_text(encoding="utf-8", data=(
+            f"Difference vs `{ref_exp}` (no TTA), seed-averaged probabilities (seeds 0-2), "
+            f"paired image-level bootstrap 95% CI ({a.n_boot} resamples). `*` = CI excludes 0. "
+            "For ECE, negative = better calibrated.\n\n" + pr.to_markdown(index=False)))
+
+    # method comparison figure: mean ± std over seeds per eval set (no TTA rows + TTA rows of the baseline)
+    comp = df[(df["seed"] >= 0) & ~df["set"].str.endswith("/val") & ~df["exp"].str.startswith("smoke")]
+    rows_fig = [(e, t) for e, t in sorted({(e, t) for e, t in zip(comp["exp"], comp["tta"])})
+                if t == "none" or (e == ref_exp and t in ("bn_adapt", "tent", "temp_scaled"))]
+    if rows_fig:
+        f, axes = plt.subplots(1, 2, figsize=(12, 0.42 * len(rows_fig) + 1.8), sharey=True)
+        ylab = [f"{e} [{t}]" if t != "none" else e for e, t in rows_fig]
+        for ax, k, title in zip(axes, ("qwk", "auc_referable"), ("QWK (5-grade)", "AUC, referable DR (grade >= 2)")):
+            for i, s in enumerate(sets):
+                means, stds = [], []
+                for e, t in rows_fig:
+                    v = comp[(comp["exp"] == e) & (comp["tta"] == t) & (comp["set"] == s)][k]
+                    means.append(v.mean() if len(v) else np.nan)
+                    stds.append(v.std(ddof=1) if len(v) > 1 else 0)
+                yy = np.arange(len(rows_fig)) + (i - (len(sets) - 1) / 2) * 0.22
+                ax.errorbar(means, yy, xerr=stds, fmt="o", color=PALETTE[i], ms=5, capsize=2, label=s)
+            ax.set_title(title, fontsize=10)
+            ax.grid(alpha=0.3, axis="x")
+        axes[0].set_yticks(np.arange(len(rows_fig)), ylab, fontsize=8)
+        axes[0].invert_yaxis()
+        axes[1].legend(frameon=False, fontsize=8, loc="lower left")
+        f.suptitle("Source (APTOS test) vs external sets, mean ± std over seeds", fontsize=11)
+        f.tight_layout()
+        f.savefig(fig / "method_comparison.png", dpi=150)
+        plt.close(f)
+
     # ------------------------------------------------ uncertainty analysis
     uq_exp = a.uq_exp
     seed0 = {p["set"]: p for p in preds if p["exp"] == uq_exp and p["tta"] == "none" and p["seed"] == 0}
@@ -243,6 +317,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--source", default="aptos")
     ap.add_argument("--uq-exp", default="baseline_r50")
+    ap.add_argument("--ref-exp", default="baseline_r50", help="baseline for paired comparisons")
     ap.add_argument("--out", default="results")
     ap.add_argument("--n-boot", type=int, default=1000)
     main(ap.parse_args())
