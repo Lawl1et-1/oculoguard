@@ -36,5 +36,5 @@ echo "=== foundation probes $(date +%T)"
 
 echo "=== grad-cam lesion check: baseline vs best LODO models $(date +%T)"
 RUNS=$(for e in baseline_r50 $(cat $LOG/phase2_best_models.txt); do for s in 0 1 2; do printf "$OCULOGUARD_RUNS_DIR/%s/seed%s " $e $s; done; done)
-(cd $R/oculoguard && $PY scripts/gradcam_lesions.py $RUNS > $LOG/gradcam_lesions_phase2.log 2>&1)
+(cd $R/oculoguard-wt-analysis && $PY scripts/gradcam_lesions.py $RUNS --out gradcam_lesions_phase2 > $LOG/gradcam_lesions_phase2.log 2>&1)
 echo "=== post done $(date +%T)"
