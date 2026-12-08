@@ -33,13 +33,16 @@ SOURCES = {
 
 
 def eyepacs_members(dest: Path):
-    """Only extract the label CSVs and the 5,000 sampled images of resized_train/ (saves ~7 GB)."""
+    """Only extract the label CSVs and the sampled images of resized_train/ (test subset + DG partition)."""
     import pandas as pd
     from oculoguard.data import eyepacs_subset
     labels = dest / "trainLabels.csv"
     if not labels.exists():
         kaggle("datasets", "download", "-d", SOURCES["eyepacs"][1], "-f", "trainLabels.csv", "-p", str(dest))
-    keep = set(eyepacs_subset(pd.read_csv(labels))["image"].str.lower())
+    from oculoguard.data import eyepacs_dg_subset
+    lab = pd.read_csv(labels)
+    # locked 5k test subset + phase-2 patient-disjoint training partition (issue #9)
+    keep = set(eyepacs_subset(lab)["image"].str.lower()) | set(eyepacs_dg_subset(lab)["image"].str.lower())
 
     def want(name: str) -> bool:
         p = Path(name)
