@@ -3,7 +3,7 @@ Image-quality proxies vs errors of the `baseline_r50` seed ensemble (no TTA). Qu
 | set | median sharpness | median brightness | median FOV frac | ρ(sharpness, error) | ρ(sharpness, entropy) |
 |---|---|---|---|---|---|
 | aptos/test | 50.8 | 76.6 | 0.693 | -0.050 | -0.228 |
-| idrid/test | 64.7 | 76.6 | 0.723 | -0.031 | -0.226 |
+| idrid/test | 66.6 | 77.4 | 0.723 | -0.015 | -0.242 |
 | eyepacs/test | 65.6 | 87.0 | 0.735 | -0.079 | -0.239 |
 
 | set | sharpness quartile | n | error rate | referable miss rate (among grade ≥ 2) | mean entropy |
@@ -12,10 +12,10 @@ Image-quality proxies vs errors of the `baseline_r50` seed ensemble (no TTA). Qu
 | aptos/test | Q2 | 137 | 0.146 | 0.033 | 0.333 |
 | aptos/test | Q3 | 137 | 0.146 | 0.025 | 0.249 |
 | aptos/test | Q4 | 137 | 0.168 | 0.085 | 0.255 |
-| idrid/test | Q1 | 130 | 0.454 | 0.103 | 0.662 |
-| idrid/test | Q2 | 128 | 0.477 | 0.094 | 0.693 |
-| idrid/test | Q3 | 129 | 0.512 | 0.114 | 0.646 |
-| idrid/test | Q4 | 129 | 0.411 | 0.274 | 0.463 |
+| idrid/test | Q1 | 129 | 0.403 | 0.112 | 0.656 |
+| idrid/test | Q2 | 129 | 0.450 | 0.114 | 0.701 |
+| idrid/test | Q3 | 129 | 0.504 | 0.158 | 0.630 |
+| idrid/test | Q4 | 129 | 0.388 | 0.311 | 0.446 |
 | eyepacs/test | Q1 | 1250 | 0.352 | 0.646 | 0.375 |
 | eyepacs/test | Q2 | 1250 | 0.289 | 0.756 | 0.276 |
 | eyepacs/test | Q3 | 1249 | 0.281 | 0.805 | 0.245 |

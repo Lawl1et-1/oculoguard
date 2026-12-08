@@ -70,8 +70,12 @@ def aptos(root: Path) -> pd.DataFrame:
 def idrid(root: Path) -> pd.DataFrame:
     """IDRiD 'B. Disease Grading': training (413) + testing (103) label CSVs, all used as external test."""
     root = sorted(p for p in root.rglob("*Disease Grading") if p.is_dir())[-1]  # innermost grading folder
+    images = root / "1. Original Images"
     frames = []
-    for needle in ("training", "testing"):
+    # The official training and testing sets are numbered independently (both contain
+    # IDRiD_001 ... IDRiD_103), so paths must be resolved inside each split's own folder
+    # and ids made unique (issue #6).
+    for needle, folder in (("training", "a. Training Set"), ("testing", "b. Testing Set")):
         try:
             f = find_csv(root, "disease grading", needle)
         except FileNotFoundError:
@@ -80,12 +84,16 @@ def idrid(root: Path) -> pd.DataFrame:
         d = d.loc[:, ~d.columns.str.startswith("Unnamed")]
         d.columns = [c.strip() for c in d.columns]
         d = d.rename(columns={"Image name": "id", "Retinopathy grade": "grade", "Risk of macular edema": "dme_risk"})
+        d = d.dropna(subset=["id"])
         d["source_split"] = needle
+        d = attach_paths(d, images / folder)
+        d["id"] = d["id"] + ("_test" if needle == "testing" else "")
         frames.append(d)
-    df = pd.concat(frames, ignore_index=True).dropna(subset=["id"])
+    df = pd.concat(frames, ignore_index=True)
     df["grade"] = df["grade"].astype(int)
     df["split"] = "test"
-    return attach_paths(df, root)
+    assert df["path"].is_unique and df["id"].is_unique, "IDRiD paths/ids must be unique"
+    return df
 
 
 def messidor2(root: Path) -> pd.DataFrame:
