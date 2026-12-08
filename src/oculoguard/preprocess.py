@@ -30,17 +30,27 @@ def find_disc(img: np.ndarray, tol: int = 10) -> tuple[int, int, int, int]:
     return int(rows[0]), int(rows[-1]) + 1, int(cols[0]), int(cols[-1]) + 1
 
 
+def crop_pad_resize(arr: np.ndarray, bbox, size: int, interp=None) -> np.ndarray:
+    """Apply the disc crop `bbox` = (y0, y1, x0, x1), centre-pad to square and resize.
+
+    Works for images (H,W,3) and masks (H,W); used to map IDRiD lesion masks exactly
+    like their images.
+    """
+    y0, y1, x0, x1 = bbox
+    arr = arr[y0:y1, x0:x1]
+    h, w = arr.shape[:2]
+    side = max(h, w)
+    canvas = np.zeros((side, side) + arr.shape[2:], dtype=arr.dtype)
+    oy, ox = (side - h) // 2, (side - w) // 2
+    canvas[oy:oy + h, ox:ox + w] = arr
+    if interp is None:
+        interp = cv2.INTER_AREA if side > size else cv2.INTER_CUBIC
+    return cv2.resize(canvas, (size, size), interpolation=interp)
+
+
 def circular_crop(img: np.ndarray, size: int = 256, tol: int = 10) -> np.ndarray:
     """Crop to the disc, pad to square, resize, and mask outside the circle."""
-    y0, y1, x0, x1 = find_disc(img, tol)
-    img = img[y0:y1, x0:x1]
-    h, w = img.shape[:2]
-    side = max(h, w)
-    canvas = np.zeros((side, side, 3), dtype=img.dtype)
-    oy, ox = (side - h) // 2, (side - w) // 2
-    canvas[oy:oy + h, ox:ox + w] = img
-    interp = cv2.INTER_AREA if side > size else cv2.INTER_CUBIC
-    out = cv2.resize(canvas, (size, size), interpolation=interp)
+    out = crop_pad_resize(img, find_disc(img, tol), size)
     return out * disc_mask(size)[..., None]
 
 

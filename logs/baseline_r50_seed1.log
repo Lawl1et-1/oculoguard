@@ -15,3 +15,15 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [train] ep 13 loss 0.1819 val qwk 0.8902 auc_ref 0.9809 ece 0.0779 (36s)
 [train] ep 14 loss 0.1704 val qwk 0.8996 auc_ref 0.9808 ece 0.0826 (36s)
 [train] ep 15 loss 0.1572 val qwk 0.9007 auc_ref 0.9810 ece 0.0853 (36s)
+[predict] baseline_r50/seed1 tta=none aptos/val: n=550 acc=0.825
+[predict] baseline_r50/seed1 tta=none aptos/test: n=549 acc=0.823
+[predict] baseline_r50/seed1 tta=none idrid/test: n=516 acc=0.465
+[predict] baseline_r50/seed1 tta=none eyepacs/test: n=5000 acc=0.679
+[predict] baseline_r50/seed1 tta=bn_adapt aptos/val: n=550 acc=0.833
+[predict] baseline_r50/seed1 tta=bn_adapt aptos/test: n=549 acc=0.823
+[predict] baseline_r50/seed1 tta=bn_adapt idrid/test: n=516 acc=0.496
+[predict] baseline_r50/seed1 tta=bn_adapt eyepacs/test: n=5000 acc=0.583
+[predict] baseline_r50/seed1 tta=tent aptos/val: n=550 acc=0.829
+[predict] baseline_r50/seed1 tta=tent aptos/test: n=549 acc=0.825
+[predict] baseline_r50/seed1 tta=tent idrid/test: n=516 acc=0.517
+[predict] baseline_r50/seed1 tta=tent eyepacs/test: n=5000 acc=0.580
