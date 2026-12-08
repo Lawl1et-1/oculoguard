@@ -16,3 +16,5 @@ logs_run_all.txt
 runs_smoke/
 logs_resume.txt
 logs_demo.txt
+logs_postprocess.txt
+logs_analyze.txt
