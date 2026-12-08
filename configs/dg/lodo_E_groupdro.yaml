@@ -3,4 +3,4 @@ name: lodo_E_groupdro
 method: groupdro
 held_out: eyepacs_dg
 train_domains: [aptos, idrid_dg]
-eval_sets: [eyepacs_dg/trainval, aptos/test, idrid_dg/test, eyepacs_dg/test]
+eval_sets: [eyepacs_dg/trainval, aptos/val, idrid_dg/val, aptos/test, idrid_dg/test, eyepacs_dg/test]
