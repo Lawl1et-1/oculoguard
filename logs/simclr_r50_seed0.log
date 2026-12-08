@@ -1,0 +1,22 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] simclr_r50 seed=0  train=2563 val=550
+[train] loaded backbone runs/simclr_pretrain_r50/backbone.pt
+[train] ep 01 loss 0.9277 val qwk 0.8484 auc_ref 0.9752 ece 0.0348 (64s) *
+[train] ep 02 loss 0.5447 val qwk 0.8742 auc_ref 0.9731 ece 0.0978 (36s) *
+[train] ep 03 loss 0.5048 val qwk 0.8612 auc_ref 0.9806 ece 0.0705 (36s)
+[train] ep 04 loss 0.4203 val qwk 0.8602 auc_ref 0.9801 ece 0.0655 (36s)
+[train] ep 05 loss 0.3906 val qwk 0.8803 auc_ref 0.9774 ece 0.0435 (63s) *
+[train] ep 06 loss 0.3778 val qwk 0.8686 auc_ref 0.9808 ece 0.0623 (90s)
+[train] ep 07 loss 0.3491 val qwk 0.8821 auc_ref 0.9793 ece 0.0492 (92s) *
+[train] ep 08 loss 0.2967 val qwk 0.9010 auc_ref 0.9772 ece 0.0652 (93s) *
+[train] ep 09 loss 0.2564 val qwk 0.8751 auc_ref 0.9768 ece 0.0687 (100s)
+[train] ep 10 loss 0.2204 val qwk 0.8778 auc_ref 0.9771 ece 0.0958 (99s)
+[train] ep 11 loss 0.1920 val qwk 0.8934 auc_ref 0.9752 ece 0.0906 (100s)
+[train] ep 12 loss 0.1677 val qwk 0.8992 auc_ref 0.9764 ece 0.0895 (100s)
+[train] ep 13 loss 0.1546 val qwk 0.8919 auc_ref 0.9766 ece 0.0879 (98s)
+[train] ep 14 loss 0.1425 val qwk 0.8980 auc_ref 0.9759 ece 0.0886 (101s)
+[train] ep 15 loss 0.1478 val qwk 0.8917 auc_ref 0.9756 ece 0.0926 (100s)
+[predict] simclr_r50/seed0 tta=none aptos/val: n=550 acc=0.824
+[predict] simclr_r50/seed0 tta=none aptos/test: n=549 acc=0.816
+[predict] simclr_r50/seed0 tta=none idrid/test: n=516 acc=0.502
+[predict] simclr_r50/seed0 tta=none eyepacs/test: n=5000 acc=0.695

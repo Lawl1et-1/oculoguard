@@ -43,4 +43,16 @@ def save_json(obj, path: Path) -> None:
 
 
 def device() -> torch.device:
-    return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    """CUDA if available, with the PyTorch allocator capped at a fraction of GPU memory.
+
+    On Windows (WDDM) the NVIDIA driver silently spills allocations past physical VRAM
+    into shared system RAM instead of raising out-of-memory, which made training ~3x
+    slower once PyTorch's cache grew to ~6 GB on a 6 GB card. With a cap, the allocator
+    frees cached blocks first. Override with OCULOGUARD_GPU_MEM_FRACTION (e.g. 1.0).
+    """
+    if not torch.cuda.is_available():
+        return torch.device("cpu")
+    frac = float(os.environ.get("OCULOGUARD_GPU_MEM_FRACTION", "0.85"))
+    if frac < 1.0:
+        torch.cuda.set_per_process_memory_fraction(frac)
+    return torch.device("cuda")

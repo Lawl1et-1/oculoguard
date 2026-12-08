@@ -1,0 +1,4 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] simclr_r50 seed=1  train=2563 val=550
+[train] loaded backbone runs/simclr_pretrain_r50/backbone.pt
+[train] ep 01 loss 0.9290 val qwk 0.8499 auc_ref 0.9750 ece 0.0464 (37s) *
