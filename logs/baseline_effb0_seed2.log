@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] baseline_effb0 seed=2  train=2563 val=550
+[train] ep 01 loss 1.5924 val qwk 0.8443 auc_ref 0.9660 ece 0.0910 (15s) *
+[train] ep 02 loss 0.8214 val qwk 0.8355 auc_ref 0.9728 ece 0.0866 (15s)
+[train] ep 03 loss 0.6856 val qwk 0.8548 auc_ref 0.9761 ece 0.0582 (15s) *
+[train] ep 04 loss 0.5892 val qwk 0.8668 auc_ref 0.9739 ece 0.0909 (15s) *
+[train] ep 05 loss 0.5149 val qwk 0.8686 auc_ref 0.9796 ece 0.0861 (15s) *
+[train] ep 06 loss 0.4911 val qwk 0.8660 auc_ref 0.9775 ece 0.0957 (15s)
+[train] ep 07 loss 0.4482 val qwk 0.8832 auc_ref 0.9737 ece 0.1073 (15s) *
+[train] ep 08 loss 0.4414 val qwk 0.8913 auc_ref 0.9794 ece 0.0793 (15s) *
+[train] ep 09 loss 0.3383 val qwk 0.8386 auc_ref 0.9798 ece 0.1114 (15s)
+[train] ep 10 loss 0.2995 val qwk 0.8401 auc_ref 0.9793 ece 0.0978 (15s)
+[train] ep 11 loss 0.2449 val qwk 0.8415 auc_ref 0.9800 ece 0.1038 (15s)
+[train] ep 12 loss 0.2001 val qwk 0.8240 auc_ref 0.9797 ece 0.1220 (15s)
+[train] ep 13 loss 0.1948 val qwk 0.8362 auc_ref 0.9799 ece 0.1195 (15s)
+[train] ep 14 loss 0.1639 val qwk 0.8380 auc_ref 0.9808 ece 0.1191 (15s)
+[train] ep 15 loss 0.1490 val qwk 0.8364 auc_ref 0.9807 ece 0.1196 (15s)
+[predict] baseline_effb0/seed2 tta=none aptos/val: n=550 acc=0.815
+[predict] baseline_effb0/seed2 tta=none aptos/test: n=549 acc=0.805
+[predict] baseline_effb0/seed2 tta=none idrid/test: n=516 acc=0.490
+[predict] baseline_effb0/seed2 tta=none eyepacs/test: n=5000 acc=0.715

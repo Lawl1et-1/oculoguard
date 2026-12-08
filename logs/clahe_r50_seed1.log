@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[train] clahe_r50 seed=1  train=2563 val=550
+[train] ep 01 loss 0.9988 val qwk 0.7728 auc_ref 0.9584 ece 0.0640 (36s) *
+[train] ep 02 loss 0.5911 val qwk 0.8622 auc_ref 0.9725 ece 0.0599 (36s) *
+[train] ep 03 loss 0.5028 val qwk 0.8754 auc_ref 0.9784 ece 0.0581 (36s) *
+[train] ep 04 loss 0.4571 val qwk 0.8522 auc_ref 0.9784 ece 0.0628 (36s)
+[train] ep 05 loss 0.4247 val qwk 0.8492 auc_ref 0.9730 ece 0.0768 (36s)
+[train] ep 06 loss 0.4081 val qwk 0.9033 auc_ref 0.9833 ece 0.0479 (36s) *
+[train] ep 07 loss 0.3644 val qwk 0.9031 auc_ref 0.9796 ece 0.0260 (36s)
+[train] ep 08 loss 0.3286 val qwk 0.8905 auc_ref 0.9789 ece 0.0612 (36s)
+[train] ep 09 loss 0.2896 val qwk 0.8962 auc_ref 0.9789 ece 0.0618 (36s)
+[train] ep 10 loss 0.2493 val qwk 0.9054 auc_ref 0.9805 ece 0.0824 (36s) *
+[train] ep 11 loss 0.2113 val qwk 0.8982 auc_ref 0.9800 ece 0.0781 (36s)
+[train] ep 12 loss 0.2032 val qwk 0.8935 auc_ref 0.9803 ece 0.0775 (36s)
+[train] ep 13 loss 0.1628 val qwk 0.8971 auc_ref 0.9803 ece 0.0796 (36s)
+[train] ep 14 loss 0.1580 val qwk 0.8934 auc_ref 0.9797 ece 0.0784 (36s)
+[train] ep 15 loss 0.1477 val qwk 0.8951 auc_ref 0.9798 ece 0.0816 (36s)
+[predict] clahe_r50/seed1 tta=none aptos/val: n=550 acc=0.822
+[predict] clahe_r50/seed1 tta=none aptos/test: n=549 acc=0.821
+[predict] clahe_r50/seed1 tta=none idrid/test: n=516 acc=0.473
+[predict] clahe_r50/seed1 tta=none eyepacs/test: n=5000 acc=0.702

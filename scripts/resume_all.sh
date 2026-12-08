@@ -31,7 +31,7 @@ train configs/raw_r50.yaml 0 1 2
 train configs/clahe_r50.yaml 0 1 2
 train configs/camera_aug_r50.yaml 0 1 2
 train configs/baseline_effb0.yaml 0 1 2
-if [ "$($PY -c "import json;print(len(json.load(open('runs/simclr_pretrain_r50/history.json'))))" 2>/dev/null || echo 0)" -lt 100 ]; then
+if [ "$($PY -c "import json;print(len(json.load(open('runs/simclr_pretrain_r50/history.json'))))" 2>/dev/null || echo 0)" -lt 90 ] || [ ! -f runs/simclr_pretrain_r50/backbone.pt ]; then
   echo "=== simclr pretrain $(date +%T)"
   $PY scripts/run_ssl.py configs/simclr_pretrain_r50.yaml > logs/simclr_pretrain_r50.log 2>&1
 fi

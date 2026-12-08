@@ -5,3 +5,17 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [train] ep 03 loss 0.5247 val qwk 0.8689 auc_ref 0.9750 ece 0.0585 (36s)
 [train] ep 04 loss 0.4606 val qwk 0.8996 auc_ref 0.9768 ece 0.0536 (36s) *
 [train] ep 05 loss 0.4196 val qwk 0.8858 auc_ref 0.9707 ece 0.0419 (36s)
+[train] ep 06 loss 0.4132 val qwk 0.9085 auc_ref 0.9807 ece 0.0273 (36s) *
+[train] ep 07 loss 0.3743 val qwk 0.8821 auc_ref 0.9767 ece 0.0412 (36s)
+[train] ep 08 loss 0.3321 val qwk 0.8885 auc_ref 0.9799 ece 0.0519 (36s)
+[train] ep 09 loss 0.2999 val qwk 0.8887 auc_ref 0.9782 ece 0.0463 (36s)
+[train] ep 10 loss 0.2587 val qwk 0.9080 auc_ref 0.9821 ece 0.0604 (36s)
+[train] ep 11 loss 0.2322 val qwk 0.9051 auc_ref 0.9800 ece 0.0559 (36s)
+[train] ep 12 loss 0.1979 val qwk 0.9064 auc_ref 0.9786 ece 0.0696 (36s)
+[train] ep 13 loss 0.1688 val qwk 0.8975 auc_ref 0.9792 ece 0.0739 (36s)
+[train] ep 14 loss 0.1525 val qwk 0.9003 auc_ref 0.9782 ece 0.0815 (36s)
+[train] ep 15 loss 0.1605 val qwk 0.9085 auc_ref 0.9795 ece 0.0891 (36s)
+[predict] clahe_r50/seed0 tta=none aptos/val: n=550 acc=0.824
+[predict] clahe_r50/seed0 tta=none aptos/test: n=549 acc=0.823
+[predict] clahe_r50/seed0 tta=none idrid/test: n=516 acc=0.430
+[predict] clahe_r50/seed0 tta=none eyepacs/test: n=5000 acc=0.684

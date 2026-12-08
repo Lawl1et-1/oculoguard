@@ -1,0 +1,26 @@
+| method     | score            | set          |    n |   error_rate |   aurc |   risk@80% |   err_auroc |   ref_error_rate |   ref_aurc |   ref_risk@80% |   mean_uncert |   shift_auroc |
+|:-----------|:-----------------|:-------------|-----:|-------------:|-------:|-----------:|------------:|-----------------:|-----------:|---------------:|--------------:|--------------:|
+| softmax    | entropy          | aptos/test   |  549 |        0.179 |  0.054 |      0.118 |       0.823 |            0.056 |      0.015 |          0.039 |         0.246 |       nan     |
+| softmax    | entropy          | eyepacs/test | 5000 |        0.323 |  0.196 |      0.254 |       0.720 |            0.173 |      0.097 |          0.136 |         0.228 |         0.476 |
+| softmax    | entropy          | idrid/test   |  516 |        0.477 |  0.342 |      0.441 |       0.661 |            0.200 |      0.134 |          0.182 |         0.495 |         0.729 |
+| softmax    | referable_margin | aptos/test   |  549 |        0.179 |  0.090 |      0.136 |       0.727 |            0.056 |      0.007 |          0.016 |         0.065 |       nan     |
+| softmax    | referable_margin | eyepacs/test | 5000 |        0.323 |  0.191 |      0.254 |       0.726 |            0.173 |      0.086 |          0.125 |         0.072 |         0.492 |
+| softmax    | referable_margin | idrid/test   |  516 |        0.477 |  0.384 |      0.453 |       0.600 |            0.200 |      0.096 |          0.148 |         0.122 |         0.663 |
+| mc_dropout | entropy          | aptos/test   |  549 |        0.179 |  0.054 |      0.120 |       0.823 |            0.060 |      0.015 |          0.039 |         0.250 |       nan     |
+| mc_dropout | entropy          | eyepacs/test | 5000 |        0.323 |  0.196 |      0.254 |       0.720 |            0.172 |      0.097 |          0.137 |         0.232 |         0.476 |
+| mc_dropout | entropy          | idrid/test   |  516 |        0.473 |  0.340 |      0.433 |       0.658 |            0.198 |      0.134 |          0.182 |         0.504 |         0.730 |
+| mc_dropout | mutual_info      | aptos/test   |  549 |        0.179 |  0.050 |      0.109 |       0.836 |            0.060 |      0.015 |          0.036 |         0.004 |       nan     |
+| mc_dropout | mutual_info      | eyepacs/test | 5000 |        0.323 |  0.194 |      0.255 |       0.723 |            0.172 |      0.096 |          0.141 |         0.004 |         0.478 |
+| mc_dropout | mutual_info      | idrid/test   |  516 |        0.473 |  0.338 |      0.433 |       0.654 |            0.198 |      0.139 |          0.194 |         0.008 |         0.718 |
+| mc_dropout | referable_margin | aptos/test   |  549 |        0.179 |  0.093 |      0.136 |       0.731 |            0.060 |      0.007 |          0.016 |         0.067 |       nan     |
+| mc_dropout | referable_margin | eyepacs/test | 5000 |        0.323 |  0.191 |      0.255 |       0.726 |            0.172 |      0.086 |          0.125 |         0.074 |         0.491 |
+| mc_dropout | referable_margin | idrid/test   |  516 |        0.473 |  0.385 |      0.446 |       0.595 |            0.198 |      0.096 |          0.148 |         0.124 |         0.664 |
+| ensemble   | entropy          | aptos/test   |  549 |        0.173 |  0.044 |      0.107 |       0.851 |            0.051 |      0.012 |          0.030 |         0.321 |       nan     |
+| ensemble   | entropy          | eyepacs/test | 5000 |        0.295 |  0.177 |      0.220 |       0.716 |            0.170 |      0.090 |          0.127 |         0.269 |         0.470 |
+| ensemble   | entropy          | idrid/test   |  516 |        0.463 |  0.311 |      0.407 |       0.681 |            0.182 |      0.127 |          0.165 |         0.616 |         0.727 |
+| ensemble   | mutual_info      | aptos/test   |  549 |        0.173 |  0.047 |      0.107 |       0.835 |            0.051 |      0.013 |          0.030 |         0.048 |       nan     |
+| ensemble   | mutual_info      | eyepacs/test | 5000 |        0.295 |  0.182 |      0.235 |       0.700 |            0.170 |      0.092 |          0.127 |         0.067 |         0.518 |
+| ensemble   | mutual_info      | idrid/test   |  516 |        0.463 |  0.339 |      0.448 |       0.615 |            0.182 |      0.118 |          0.153 |         0.112 |         0.748 |
+| ensemble   | referable_margin | aptos/test   |  549 |        0.173 |  0.081 |      0.132 |       0.725 |            0.051 |      0.006 |          0.007 |         0.088 |       nan     |
+| ensemble   | referable_margin | eyepacs/test | 5000 |        0.295 |  0.169 |      0.226 |       0.732 |            0.170 |      0.080 |          0.119 |         0.081 |         0.463 |
+| ensemble   | referable_margin | idrid/test   |  516 |        0.463 |  0.348 |      0.419 |       0.629 |            0.182 |      0.090 |          0.138 |         0.162 |         0.673 |

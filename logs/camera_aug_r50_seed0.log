@@ -1,0 +1,26 @@
+[train] camera_aug_r50 seed=0  train=2563 val=550
+[train] ep 01 loss 1.1067 val qwk 0.7957 auc_ref 0.9611 ece 0.0510 (39s) *
+[train] ep 02 loss 0.7271 val qwk 0.8695 auc_ref 0.9731 ece 0.0528 (37s) *
+[train] ep 03 loss 0.6695 val qwk 0.8271 auc_ref 0.9774 ece 0.0394 (37s)
+[train] ep 04 loss 0.6393 val qwk 0.8599 auc_ref 0.9776 ece 0.0400 (37s)
+[train] ep 05 loss 0.5682 val qwk 0.9035 auc_ref 0.9797 ece 0.0387 (37s) *
+[train] ep 06 loss 0.5441 val qwk 0.8794 auc_ref 0.9801 ece 0.0357 (37s)
+[train] ep 07 loss 0.5502 val qwk 0.8949 auc_ref 0.9795 ece 0.0426 (38s)
+[train] ep 08 loss 0.5259 val qwk 0.8933 auc_ref 0.9803 ece 0.0333 (38s)
+[train] ep 09 loss 0.4814 val qwk 0.9027 auc_ref 0.9801 ece 0.0255 (38s)
+[train] ep 10 loss 0.4680 val qwk 0.8713 auc_ref 0.9748 ece 0.0626 (38s)
+[train] ep 11 loss 0.4610 val qwk 0.8982 auc_ref 0.9780 ece 0.0370 (37s)
+[train] ep 12 loss 0.4381 val qwk 0.8943 auc_ref 0.9789 ece 0.0502 (38s)
+[train] ep 13 loss 0.4359 val qwk 0.9033 auc_ref 0.9784 ece 0.0310 (38s)
+[train] ep 14 loss 0.4214 val qwk 0.9040 auc_ref 0.9783 ece 0.0365 (38s) *
+[train] ep 15 loss 0.4266 val qwk 0.9080 auc_ref 0.9777 ece 0.0353 (38s) *
+[predict] camera_aug_r50/seed0 tta=none aptos/val: n=550 acc=0.831
+[predict] camera_aug_r50/seed0 tta=none aptos/test: n=549 acc=0.842
+[predict] camera_aug_r50/seed0 tta=none idrid/test: n=516 acc=0.504
+[predict] camera_aug_r50/seed0 tta=none eyepacs/test: n=5000 acc=0.659
+[predict] camera_aug_r50/seed0 tta=bn_adapt aptos/test: n=549 acc=0.836
+[predict] camera_aug_r50/seed0 tta=bn_adapt idrid/test: n=516 acc=0.510
+[predict] camera_aug_r50/seed0 tta=bn_adapt eyepacs/test: n=5000 acc=0.587
+[predict] camera_aug_r50/seed0 tta=tent aptos/test: n=549 acc=0.821
+[predict] camera_aug_r50/seed0 tta=tent idrid/test: n=516 acc=0.498
+[predict] camera_aug_r50/seed0 tta=tent eyepacs/test: n=5000 acc=0.589
