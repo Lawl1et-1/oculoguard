@@ -159,7 +159,15 @@ def build(name: str, size: int, variants: list[str], workers: int) -> None:
         del arr
         df[f"ok_{variant}"] = ok
     df["path"] = df["path"].map(lambda p: str(Path(p).relative_to(RAW)))
-    df.to_csv(out / "meta.csv", index=False)
+    meta_f = out / "meta.csv"
+    if meta_f.exists():  # adding a size/variant to an existing cache: same rows, merge ok_* columns
+        old = pd.read_csv(meta_f)
+        if list(old["id"].astype(str)) != list(df["id"].astype(str)):
+            raise RuntimeError(f"{name}: image order differs from the existing meta.csv; refusing to overwrite")
+        for c in old.columns:
+            if c.startswith("ok_") and c not in df.columns:
+                df[c] = old[c]
+    df.to_csv(meta_f, index=False)
     print(f"  {len(df)} images; grade counts: {df['grade'].value_counts().sort_index().to_dict()}; "
           f"splits: {df['split'].value_counts().to_dict()}")
 

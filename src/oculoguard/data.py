@@ -15,6 +15,7 @@ external : every labelled image has split='test' (nothing from these sets is eve
 """
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,7 +24,8 @@ import pandas as pd
 import torch
 
 ROOT = Path(__file__).resolve().parents[2]
-DATA_DIR = ROOT / "data"
+# Overridable so long suites can run from a git worktree while sharing one data folder.
+DATA_DIR = Path(os.environ.get("OCULOGUARD_DATA_DIR", ROOT / "data"))
 PROC_DIR = DATA_DIR / "processed"
 
 NUM_CLASSES = 5
