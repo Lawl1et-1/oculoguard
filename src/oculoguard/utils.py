@@ -10,7 +10,7 @@ import torch
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
-RUNS_DIR = ROOT / "runs"
+RUNS_DIR = Path(os.environ.get("OCULOGUARD_RUNS_DIR", ROOT / "runs"))
 
 
 def set_seed(seed: int, deterministic: bool = True) -> None:
