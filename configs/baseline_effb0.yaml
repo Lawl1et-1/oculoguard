@@ -3,3 +3,4 @@ name: baseline_effb0
 arch: efficientnet_b0
 batch_size: 48
 lr: 1.0e-3
+tta_modes: [none]           # TTA only on baseline_r50 and camera_aug_r50 (cost, see DECISIONS.md C1)

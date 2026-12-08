@@ -2,3 +2,4 @@
 _base_: base.yaml
 name: raw_r50
 norm: imagenet
+tta_modes: [none]           # TTA only on baseline_r50 and camera_aug_r50 (cost, see DECISIONS.md C1)

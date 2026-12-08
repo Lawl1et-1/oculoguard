@@ -111,6 +111,8 @@ def predict_run(run: Path, cfg: dict, eval_sets: list[str], tta: str = "none", m
     out_dir.mkdir(parents=True, exist_ok=True)
     for spec in eval_sets:
         ds, sp = spec.split("/")
+        if tta != "none" and sp == "val":  # validation is only used without TTA (temperature scaling)
+            continue
         try:
             split = data.load_split(ds, sp, cfg["cache_variant"], cfg["cache_size"], limit=limit)
         except FileNotFoundError:

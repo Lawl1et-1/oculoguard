@@ -50,3 +50,5 @@ choice or calibration.** They are evaluated only once the models are final.
 ## Changes made while running
 
 Changes made while the experiments run (for example, cost reductions) are added below, with a timestamp.
+
+**C1 (2026-12-08 02:58), TTA only on two configurations.** BN-adapt and Tent turned out to be slow at inference on this GPU (about 4 and 8 min per model, mostly on EyePACS). Running them on all 26 models would have added about 5 h. TTA is now evaluated on `baseline_r50` (5 seeds) and `camera_aug_r50` (3 seeds, to test whether augmentation and adaptation combine). All other ablations get plain predictions only, and TTA is no longer applied to APTOS validation, which is only used without TTA. *Alternative:* TTA on every model. The extra rows would not change the question being asked, which is whether TTA helps the baseline.
