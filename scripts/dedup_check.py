@@ -33,12 +33,13 @@ from oculoguard.data import PROC_DIR  # noqa: E402
 
 def _highpass(g, size):
     """Grayscale -> size x size, minus a Gaussian blur (removes illumination/colour and disc
-    shape), restricted to the central disc (r < 0.8), zero-mean / unit-variance."""
+    shape), restricted to the central disc (r < 0.6, inside truncated fields of view whose
+    straight edges otherwise match across unrelated images), zero-mean / unit-variance."""
     t = cv2.resize(g, (size, size), interpolation=cv2.INTER_AREA).astype(np.float32)
     t = t - cv2.GaussianBlur(t, (0, 0), size / 16)
     yy, xx = np.mgrid[:size, :size]
     c = (size - 1) / 2
-    m = ((yy - c) ** 2 + (xx - c) ** 2) <= (0.8 * size / 2) ** 2
+    m = ((yy - c) ** 2 + (xx - c) ** 2) <= (0.6 * size / 2) ** 2  # r < 0.6: inside even truncated (flat-cut) fields of view
     v = t[m]
     return (v - v.mean()) / (v.std() + 1e-6), t
 
@@ -102,7 +103,19 @@ def main(a):
     for (da, db), g in d.groupby(["ds_a", "ds_b"]):
         gl = g[lab.loc[g.index]]
         out.append(f"| {da} ↔ {db} | {len(g)} | {len(gl)} | {(gl.grade_a == gl.grade_b).sum()} | {(gl.grade_a != gl.grade_b).sum()} |")
-    out.append(f"\nPairs linking a training partition (train/val/unlabeled) with a **locked test** image: **{len(cross_test)}**")
+    near = d["corr"] >= 0.98
+    out.append("\nBy tier: **near-exact** (correlation >= 0.98: visually identical copies) vs **candidate** (0.90-0.98: "
+               "a visual check found mostly false positives on low-contrast or similarly framed images, especially EyePACS).\n")
+    out.append("| pair type | near-exact pairs | near-exact, grade differs | candidate pairs |")
+    out.append("|---|---|---|---|")
+    for (da, db), g in d.groupby(["ds_a", "ds_b"]):
+        gn = g[near.loc[g.index]]
+        gd = int(((gn.grade_a != gn.grade_b) & (gn.grade_a >= 0) & (gn.grade_b >= 0)).sum())
+        out.append(f"| {da} ↔ {db} | {len(gn)} | {gd} | {len(g) - len(gn)} |")
+    ct_near = cross_test[cross_test["corr"] >= 0.98]
+    out.append(f"\nNear-exact pairs linking a training partition with a locked test image: **{len(ct_near)}** ("
+               + ", ".join(f"{a} ↔ {b}: {n}" for (a, b), n in ct_near.groupby(["ds_a", "ds_b"]).size().items()) + ")")
+    out.append(f"\nPairs linking a training partition (train/val/unlabeled) with a **locked test** image (all tiers): **{len(cross_test)}**")
     for (da, db), g in cross_test.groupby(["ds_a", "ds_b"]):
         out.append(f"- {da} ↔ {db}: {len(g)}")
     # training-partition images duplicating a locked-test image -> exclude from phase-2 training
@@ -114,7 +127,8 @@ def main(a):
             ex.append((r.ds_b, r.id_b))
     ex = pd.DataFrame(sorted(set(ex)), columns=["dataset", "id"])
     ex.to_csv(PROC_DIR / "exclude_train.csv", index=False)
-    out.append(f"\n{len(ex)} training-partition images are excluded from phase-2 training (`data/processed/exclude_train.csv`).")
+    out.append(f"\n{len(ex)} training-partition images matching a locked-test image at either tier are excluded from phase-2 "
+               "training (`data/processed/exclude_train.csv`). This is conservative: excluding a false positive only costs training data.")
     (ROOT / "results" / "duplicates.md").write_text(encoding="utf-8", data="\n".join(out) + "\n")
     print("\n".join(out).encode("ascii", "replace").decode())
 

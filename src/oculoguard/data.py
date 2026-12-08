@@ -55,6 +55,8 @@ def load_split(dataset: str, split: str, variant: str = "crop", size: int = 256,
         idx = np.arange(len(meta))
     elif split == "labeled":
         idx = np.where(meta["grade"].values >= 0)[0]
+    elif split == "trainval":  # a domain's whole labelled training partition (LODO held-out evaluation)
+        idx = np.where(np.isin(meta["split"].values, ["train", "val"]))[0]
     else:
         idx = np.where(meta["split"].values == split)[0]
     if f"ok_{variant}" in meta.columns:  # drop images that failed to decode
