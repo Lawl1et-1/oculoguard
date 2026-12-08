@@ -1,0 +1,6 @@
+_base_: base_dg.yaml
+name: lodo_I_groupdro
+method: groupdro
+held_out: idrid_dg
+train_domains: [aptos, eyepacs_dg]
+eval_sets: [idrid_dg/trainval, aptos/test, idrid_dg/test, eyepacs_dg/test]
