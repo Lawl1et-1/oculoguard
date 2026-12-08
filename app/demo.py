@@ -13,14 +13,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
-import gradio as gr
-import numpy as np
-import torch
-
 ROOT = Path(__file__).resolve().parents[1]
+# Gradio writes every upload to a temp folder (default: the system temp dir). Keep it in the
+# project so uploads still work when the system drive is full (issue #3). Must be set before
+# gradio is imported.
+os.environ.setdefault("GRADIO_TEMP_DIR", str(ROOT / ".cache" / "gradio"))
+os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+
+import gradio as gr  # noqa: E402
+import numpy as np  # noqa: E402
+import torch  # noqa: E402
 sys.path.insert(0, str(ROOT / "src"))
 from oculoguard import gpu_ops  # noqa: E402
 from oculoguard import metrics as M  # noqa: E402
@@ -124,4 +130,5 @@ if __name__ == "__main__":
     ap.add_argument("--share", action="store_true")
     ap.add_argument("--port", type=int, default=7860)
     a = ap.parse_args()
-    build_ui(Predictor(a.exp)).launch(share=a.share, server_port=a.port)
+    # local only by default: bind to the loopback interface, no public share link unless --share
+    build_ui(Predictor(a.exp)).launch(share=a.share, server_name="127.0.0.1", server_port=a.port)
