@@ -177,6 +177,34 @@ def main(a):
             f"paired image-level bootstrap 95% CI ({a.n_boot} resamples). `*` = CI excludes 0. "
             "For ECE, negative = better calibrated.\n\n" + pr.to_markdown(index=False)))
 
+    # ------------------------------------------------ operating-point transfer (referable DR)
+    # Threshold on P(grade >= 2) chosen on SOURCE validation for 90% sensitivity, then frozen.
+    op_rows = []
+    for (exp, tta) in sorted({(p["exp"], p["tta"]) for p in preds}):
+        if exp.startswith("smoke"):
+            continue
+        pv, yv = seed_avg(exp, "none", f"{a.source}/val")
+        if pv is None:
+            continue
+        sv = np.sort(pv[yv >= 2, 2:].sum(1))
+        t90 = float(sv[int(np.floor(0.10 * len(sv)))])  # 90% of val referable cases score >= t90
+        for s in sets:
+            pm, y = seed_avg(exp, tta, s)
+            if pm is None:
+                continue
+            sc, pos = pm[:, 2:].sum(1), y >= 2
+            for name, t in (("0.5", 0.5), ("val@90%sens", t90)):
+                op_rows.append({"exp": exp, "tta": tta, "set": s, "threshold": name, "t": round(t, 3),
+                                "sensitivity": (sc[pos] >= t).mean(), "specificity": (sc[~pos] < t).mean(),
+                                "flagged_frac": (sc >= t).mean()})
+    if op_rows:
+        op = pd.DataFrame(op_rows)
+        op.to_csv(res / "operating_point.csv", index=False)
+        (res / "operating_point.md").write_text(encoding="utf-8", data=(
+            "Referable DR (grade >= 2) decisions from seed-averaged probabilities (seeds 0-2). "
+            "`val@90%sens`: threshold chosen on APTOS validation to give 90% sensitivity there, then frozen.\n\n"
+            + op.to_markdown(index=False, floatfmt=".3f")))
+
     # method comparison figure: mean ± std over seeds per eval set (no TTA rows + TTA rows of the baseline)
     comp = df[(df["seed"] >= 0) & ~df["set"].str.endswith("/val") & ~df["exp"].str.startswith("smoke")]
     rows_fig = [(e, t) for e, t in sorted({(e, t) for e, t in zip(comp["exp"], comp["tta"])})

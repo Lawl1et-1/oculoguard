@@ -1,0 +1,20 @@
+[train] raw_r50 seed=0  train=2563 val=550
+[train] ep 01 loss 0.9710 val qwk 0.7566 auc_ref 0.9613 ece 0.0953 (36s) *
+[train] ep 02 loss 0.5778 val qwk 0.8865 auc_ref 0.9755 ece 0.0482 (36s) *
+[train] ep 03 loss 0.5294 val qwk 0.8579 auc_ref 0.9746 ece 0.0560 (36s)
+[train] ep 04 loss 0.4521 val qwk 0.8703 auc_ref 0.9779 ece 0.0783 (36s)
+[train] ep 05 loss 0.4045 val qwk 0.9062 auc_ref 0.9810 ece 0.0308 (36s) *
+[train] ep 06 loss 0.3960 val qwk 0.9063 auc_ref 0.9808 ece 0.0575 (36s) *
+[train] ep 07 loss 0.3710 val qwk 0.8792 auc_ref 0.9810 ece 0.0579 (36s)
+[train] ep 08 loss 0.3318 val qwk 0.8985 auc_ref 0.9803 ece 0.0395 (36s)
+[train] ep 09 loss 0.3009 val qwk 0.8808 auc_ref 0.9809 ece 0.0599 (36s)
+[train] ep 10 loss 0.2567 val qwk 0.8926 auc_ref 0.9808 ece 0.0972 (36s)
+[train] ep 11 loss 0.2299 val qwk 0.9056 auc_ref 0.9825 ece 0.0842 (36s)
+[train] ep 12 loss 0.2080 val qwk 0.9022 auc_ref 0.9831 ece 0.0868 (36s)
+[train] ep 13 loss 0.1771 val qwk 0.9039 auc_ref 0.9828 ece 0.0742 (36s)
+[train] ep 14 loss 0.1599 val qwk 0.9022 auc_ref 0.9821 ece 0.0901 (36s)
+[train] ep 15 loss 0.1744 val qwk 0.9013 auc_ref 0.9830 ece 0.0845 (36s)
+[predict] raw_r50/seed0 tta=none aptos/val: n=550 acc=0.827
+[predict] raw_r50/seed0 tta=none aptos/test: n=549 acc=0.838
+[predict] raw_r50/seed0 tta=none idrid/test: n=516 acc=0.362
+[predict] raw_r50/seed0 tta=none eyepacs/test: n=5000 acc=0.681
