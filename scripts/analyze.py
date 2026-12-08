@@ -225,9 +225,10 @@ def main(a):
             ax.grid(alpha=0.3, axis="x")
         axes[0].set_yticks(np.arange(len(rows_fig)), ylab, fontsize=8)
         axes[0].invert_yaxis()
-        axes[1].legend(frameon=False, fontsize=8, loc="lower left")
+        handles, labels = axes[1].get_legend_handles_labels()
+        f.legend(handles, labels, frameon=False, fontsize=9, loc="lower center", ncol=len(sets))
         f.suptitle("Source (APTOS test) vs external sets, mean ± std over seeds", fontsize=11)
-        f.tight_layout()
+        f.tight_layout(rect=(0, 0.05, 1, 1))
         f.savefig(fig / "method_comparison.png", dpi=150)
         plt.close(f)
 
