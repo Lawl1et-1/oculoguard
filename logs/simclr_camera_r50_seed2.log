@@ -1,0 +1,21 @@
+[train] simclr_camera_r50 seed=2  train=2563 val=550
+[train] loaded backbone runs/simclr_pretrain_r50/backbone.pt
+[train] ep 01 loss 0.9636 val qwk 0.8464 auc_ref 0.9690 ece 0.0618 (35s) *
+[train] ep 02 loss 0.6190 val qwk 0.8400 auc_ref 0.9745 ece 0.0493 (35s)
+[train] ep 03 loss 0.5520 val qwk 0.8769 auc_ref 0.9753 ece 0.0396 (35s) *
+[train] ep 04 loss 0.5217 val qwk 0.8853 auc_ref 0.9751 ece 0.0514 (35s) *
+[train] ep 05 loss 0.5146 val qwk 0.8633 auc_ref 0.9769 ece 0.0588 (35s)
+[train] ep 06 loss 0.4679 val qwk 0.8998 auc_ref 0.9780 ece 0.0249 (35s) *
+[train] ep 07 loss 0.4508 val qwk 0.8877 auc_ref 0.9769 ece 0.0496 (35s)
+[train] ep 08 loss 0.4307 val qwk 0.9057 auc_ref 0.9790 ece 0.0657 (35s) *
+[train] ep 09 loss 0.4120 val qwk 0.8962 auc_ref 0.9771 ece 0.0538 (35s)
+[train] ep 10 loss 0.3659 val qwk 0.9029 auc_ref 0.9774 ece 0.0565 (35s)
+[train] ep 11 loss 0.3526 val qwk 0.8921 auc_ref 0.9778 ece 0.0752 (35s)
+[train] ep 12 loss 0.3359 val qwk 0.8953 auc_ref 0.9781 ece 0.0755 (35s)
+[train] ep 13 loss 0.3032 val qwk 0.8924 auc_ref 0.9778 ece 0.0871 (35s)
+[train] ep 14 loss 0.2896 val qwk 0.8940 auc_ref 0.9777 ece 0.0806 (35s)
+[train] ep 15 loss 0.2881 val qwk 0.8934 auc_ref 0.9776 ece 0.0764 (35s)
+[predict] simclr_camera_r50/seed2 tta=none aptos/val: n=550 acc=0.824
+[predict] simclr_camera_r50/seed2 tta=none aptos/test: n=549 acc=0.825
+[predict] simclr_camera_r50/seed2 tta=none idrid/test: n=516 acc=0.523
+[predict] simclr_camera_r50/seed2 tta=none eyepacs/test: n=5000 acc=0.669
