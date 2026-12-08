@@ -12,3 +12,4 @@ kaggle.json
 .gradio/
 .cache/
 results_smoke/
+logs_run_all.txt

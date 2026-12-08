@@ -1,0 +1,52 @@
+# Design decisions
+
+This file records every non-obvious choice made in the project: what was decided, why,
+and the main alternative. The rule behind all of them: **the external datasets (IDRiD,
+EyePACS) are never used for training, model selection, early stopping, hyper-parameter
+choice or calibration.** They are evaluated only once the models are final.
+
+## Data
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| D1 | Source = APTOS 2019 (3,662 labelled), split 70/15/15 stratified by grade, seed 2019 | Small enough to train many runs on a 6 GB laptop GPU. EyePACS (88 GB) is too large to train on here | EyePACS as source (much more data, but not feasible here) |
+| D2 | Messidor-2 **not used** | No licence from ADCIS/LaTIM (the Kaggle copies do not remove that requirement) | Use a Kaggle mirror without a licence (rejected) |
+| D3 | External sets = IDRiD (all 516 graded images, official train+test) + a stratified random 5,000-image EyePACS 2015 subset (seed 2015) | IDRiD: CC BY 4.0, different camera (Kowa) and population. EyePACS: US screening, many cameras. The 5k subset keeps disk and inference time reasonable while keeping the original class proportions | All 35k EyePACS images (7× slower inference, same conclusions expected) |
+| D4 | The 1,928 unlabelled APTOS competition test images are used **only** for SimCLR | They are source-domain, unlabelled data | Using target (external) images in SSL would turn the setting into unsupervised domain adaptation |
+| D5 | EyePACS is used at image level; 360 patients contribute both eyes | It is not used for training, so there is no leakage. Bootstrap CIs assume independence and are therefore slightly too narrow on EyePACS | Patient-level bootstrap (not done; noted as a limitation) |
+| D6 | Referable DR = grade ≥ 2 | The standard screening threshold (moderate NPDR or worse) | Any DR (≥1) is also reported (`auc_any_dr` in metrics_long.csv) |
+
+## Preprocessing
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| P1 | Circular crop to the disc bounding box, pad to square, 256 px, black outside the disc | Removes camera frames and corner text, which are dataset-identifying shortcuts | Raw resize (keeps borders) |
+| P2 | **FOV-aware Ben Graham**: normalised convolution G*(x·m)/G*m with the real per-image field-of-view mask (eroded 2%), grey outside | The textbook version created strong bright/dark halos on truncated discs (flat top/bottom edges are common in IDRiD and APTOS). That is itself a dataset-specific artifact a model could exploit | Textbook Ben Graham + circular mask (rejected after visual inspection: `figures/preprocessing_examples.png`) |
+| P3 | Ben Graham is applied on the GPU **after** augmentation | Simulated camera shifts should happen before normalisation, as in reality | Ben Graham baked into the cache (then the colour augmentation would act on an already-normalised image) |
+| P4 | Input 224 px from the 256 px cache | Fits the 6 GB GPU with batch 32 in fp32 | 384–512 px (better for microaneurysms, but not feasible here; noted as a limitation) |
+
+## Training
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| T1 | 5-class softmax + cross-entropy; QWK from the argmax | Simple, gives calibrated-able probabilities for uncertainty | Regression + thresholds (often higher QWK on APTOS, but no proper class probabilities) |
+| T2 | Model selection = best **APTOS validation** QWK over 15 epochs | No external data in selection | Last epoch |
+| T3 | AdamW, lr 3e-4 (ResNet50) / 1e-3 (EfficientNet-B0), cosine schedule, 1 warm-up epoch, dropout 0.3 before the classifier | Standard fine-tuning settings; not tuned on any test set | |
+| T4 | **fp32, no channels_last** on this GPU | On the GTX 1660 Ti, fp16 matmuls ran at 0.6 TFLOPS vs 3.4 in fp32 (no tensor cores), and channels_last made training 6× slower (13 vs 78 img/s) | AMP (enable `amp: true` on RTX/T4/A100) |
+| T5 | Deterministic cuDNN | Reproducibility (verified: identical loss/QWK when a run is repeated). Costs ~20% speed | `benchmark=True` |
+| T6 | Seeds: 5 for the baseline (also used as the deep ensemble), 3 for every other configuration | The ensemble needs ≥5 members; 3 seeds give a mean ± std for each method | |
+
+## Methods
+
+| # | Decision | Why | Alternative |
+|---|---|---|---|
+| M1 | "Camera" augmentation = colour cast, brightness/contrast/saturation, gamma, uneven illumination, defocus blur, low resolution, sensor noise, truncated field of view, each applied with some probability | Covers the main acquisition differences between fundus cameras | RandAugment / AugMix |
+| M2 | SimCLR: ResNet50 starting from ImageNet weights, source images only, 160 px, batch 48 (2 views), 100 epochs, τ = 0.2 | Pretraining from scratch is infeasible on this GPU. Batch 64 spilled past 6 GB (4× slower). Small-batch SimCLR is known to be weaker, so a null result here is not conclusive about SSL in general | DINO / MoCo (better with small batches; future work) |
+| M3 | BN-adapt uses **all** images of the target set to re-estimate the BatchNorm statistics (transductive, no labels); Tent: online, one pass, batch 32, Adam lr 1e-4 on BN affine parameters only | Standard settings from the papers; the Tent learning rate was not tuned on target labels | Tuning the Tent lr on target labels (would break the protocol) |
+| M4 | MC-dropout = last-layer dropout (p = 0.3, 20 samples) with BatchNorm frozen | The network has dropout only before the classifier (timm `drop_rate`); this is the cheap, common variant | Dropout in every block (needs retraining with a different architecture) |
+| M5 | Temperature scaling fitted on APTOS validation only | Same protocol rule | Fitting on target data (not allowed) |
+| M6 | Grad-CAM on the last convolutional block, predicted class, up to 400 images per set; shortcut check = share of CAM mass on the outer rim / outside the disc | A simple, quantitative artefact check | Lesion-overlap scores with the IDRiD segmentation masks (only 81 images; future work) |
+
+## Changes made while running
+
+Changes made while the experiments run (for example, cost reductions) are added below, with a timestamp.
