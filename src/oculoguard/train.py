@@ -28,7 +28,7 @@ def evaluate_logits(model, split: data.Split, cfg: dict, dev) -> np.ndarray:
     for xb, _, _ in data.iterate(split, cfg["eval_batch_size"], dev):
         x = gpu_ops.prepare_batch(xb, aug="none", norm=cfg["norm"], out_size=cfg["input_size"], g=None)
         with torch.autocast(dev.type, dtype=torch.float16, enabled=cfg["amp"]):
-            out.append(model(x.contiguous(memory_format=torch.channels_last)).float().cpu())
+            out.append(model(x).float().cpu())
     return torch.cat(out).numpy()
 
 
@@ -49,7 +49,7 @@ def train(cfg: dict) -> Path:
         bb = Path(cfg["init_backbone"])
         load_backbone_weights(model, str(bb if bb.is_absolute() else RUNS_DIR.parent / bb))
         print(f"[train] loaded backbone {cfg['init_backbone']}")
-    model = model.to(dev).to(memory_format=torch.channels_last)
+    model = model.to(dev)
 
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["lr"], weight_decay=cfg["weight_decay"])
     steps_per_epoch = len(train_split) // cfg["batch_size"]
@@ -75,7 +75,7 @@ def train(cfg: dict) -> Path:
         for xb, yb, _ in data.iterate(train_split, cfg["batch_size"], dev, shuffle=True, g=g_cpu, drop_last=True):
             x = gpu_ops.prepare_batch(xb, aug=cfg["aug"], norm=cfg["norm"], out_size=cfg["input_size"], g=g_dev)
             with torch.autocast(dev.type, dtype=torch.float16, enabled=cfg["amp"]):
-                logits = model(x.contiguous(memory_format=torch.channels_last))
+                logits = model(x)
             loss = F.cross_entropy(logits.float(), yb, weight=weight, label_smoothing=cfg.get("label_smoothing", 0.0))
             opt.zero_grad(set_to_none=True)
             scaler.scale(loss).backward()

@@ -29,7 +29,7 @@ from .utils import device, set_seed
 def load_model(run: Path, cfg: dict, dev) -> nn.Module:
     model = build_model(cfg["arch"], drop_rate=cfg["drop_rate"], pretrained=False)
     model.load_state_dict(torch.load(run / "best.pt", map_location="cpu", weights_only=True))
-    return model.to(dev).to(memory_format=torch.channels_last).eval()
+    return model.to(dev).eval()
 
 
 def _bn_layers(model):
@@ -38,7 +38,7 @@ def _bn_layers(model):
 
 def _input(xb, cfg):
     x = gpu_ops.prepare_batch(xb, aug="none", norm=cfg["norm"], out_size=cfg["input_size"], g=None)
-    return x.contiguous(memory_format=torch.channels_last)
+    return x
 
 
 @torch.no_grad()

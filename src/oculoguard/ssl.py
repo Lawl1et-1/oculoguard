@@ -49,7 +49,7 @@ def view(xb, cfg, g):
     x = gpu_ops.to_float(xb)
     x = gpu_ops.photometric(x, "camera", g)
     x = gpu_ops.geometric(x, cfg["ssl_size"], True, g, scale_range=(1.0, 2.0), shift=0.25)
-    return gpu_ops.normalize(x, cfg["norm"]).contiguous(memory_format=torch.channels_last)
+    return gpu_ops.normalize(x, cfg["norm"])
 
 
 def pretrain(cfg: dict):
@@ -68,7 +68,7 @@ def pretrain(cfg: dict):
     print(f"[ssl] pool {len(pool)} images from {cfg['ssl_pool']}")
 
     backbone = build_model(cfg["arch"], num_classes=0, drop_rate=0.0, pretrained=cfg["pretrained"])
-    model = SimCLR(backbone).to(dev).to(memory_format=torch.channels_last)
+    model = SimCLR(backbone).to(dev)
     opt = torch.optim.AdamW(model.parameters(), lr=cfg["ssl_lr"], weight_decay=cfg["ssl_weight_decay"])
     steps = (len(pool) // cfg["ssl_batch_size"]) * cfg["ssl_epochs"]
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: min(1.0, (s + 1) / 200) * 0.5 * (1 + math.cos(math.pi * s / steps)))

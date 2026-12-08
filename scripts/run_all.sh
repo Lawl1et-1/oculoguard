@@ -22,7 +22,7 @@ train configs/raw_r50.yaml 0 1 2
 train configs/clahe_r50.yaml 0 1 2
 train configs/camera_aug_r50.yaml 0 1 2
 train configs/baseline_effb0.yaml 0 1 2
-if [ ! -f runs/simclr_pretrain_r50/backbone.pt ] || [ "$(grep -c epoch runs/simclr_pretrain_r50/history.json 2>/dev/null || echo 0)" -lt 60 ]; then
+if [ ! -f runs/simclr_pretrain_r50/backbone.pt ] || [ "$(grep -c epoch runs/simclr_pretrain_r50/history.json 2>/dev/null || echo 0)" -lt 100 ]; then
   echo "=== simclr pretrain $(date +%T)"
   $PY scripts/run_ssl.py configs/simclr_pretrain_r50.yaml > logs/simclr_pretrain_r50.log 2>&1
 fi

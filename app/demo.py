@@ -74,7 +74,7 @@ class Predictor:
             crop = clahe(crop)
         xb = torch.from_numpy(crop)[None].to(self.dev)
         x = gpu_ops.prepare_batch(xb, aug="none", norm=self.cfg["norm"], out_size=self.cfg["input_size"], g=None)
-        x = x.contiguous(memory_format=torch.channels_last)
+        x = x
         if self.mode == "ensemble":
             members = np.stack([predict_logits(m, x)[0].float().softmax(1).cpu().numpy() for m in self.models])
         else:

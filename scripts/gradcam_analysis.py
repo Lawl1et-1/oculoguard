@@ -45,7 +45,7 @@ def main(a):
             continue
         for xb, yb, idx in data.iterate(split, 16, dev):
             x = gpu_ops.prepare_batch(xb, aug="none", norm=cfg["norm"], out_size=cfg["input_size"], g=None)
-            cam, logits = gradcam(model, x.contiguous(memory_format=torch.channels_last))
+            cam, logits = gradcam(model, x)
             prob = logits.float().softmax(1).cpu().numpy()
             cam = cam.float().cpu().numpy()
             for j, i in enumerate(idx):

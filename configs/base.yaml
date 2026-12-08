@@ -18,7 +18,7 @@ lr: 3.0e-4
 weight_decay: 1.0e-4
 label_smoothing: 0.0
 class_weighted: false
-amp: true
+amp: false               # fp16 is ~6x SLOWER on GTX 16xx (no tensor cores); enable on RTX/T4/A100
 deterministic: true
 seed: 0
 limit: null               # cap images per split (smoke tests)
