@@ -10,7 +10,7 @@ for s in 0 1 2 3 4; do
   if [ ! -f "$OCULOGUARD_RUNS_DIR/baseline_r50/seed$s/preds/none/eyepacs_dg_trainval.npz" ]; then
     echo "=== baseline_r50 seed $s on LODO sets $(date +%T)"
     $PY scripts/run_train.py configs/baseline_r50.yaml --seeds "$s" --predict-only --tta none \
-      --set "eval_sets=[eyepacs_dg/trainval, idrid_dg/trainval, aptos/trainval, idrid_dg/test, eyepacs_dg/test]" > "$LOG/baseline_r50_seed${s}_lodo_predict.log" 2>&1
+      --set "eval_sets=[eyepacs_dg/trainval, idrid_dg/trainval, idrid_dg/test, eyepacs_dg/test]" > "$LOG/baseline_r50_seed${s}_lodo_predict.log" 2>&1
   fi
 done
 for s in 0 1 2; do
