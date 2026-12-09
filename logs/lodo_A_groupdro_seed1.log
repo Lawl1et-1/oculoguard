@@ -1,0 +1,22 @@
+[dg] lodo_A_groupdro seed=1 method=groupdro train domains eyepacs_dg:4214/742, idrid_dg:330/82
+[dg] step   80 loss 1.1424 val qwk eyepacs_dg=0.259 idrid_dg=0.740 mean=0.4996 (36s) *
+[dg] step  160 loss 0.8090 val qwk eyepacs_dg=0.361 idrid_dg=0.836 mean=0.5982 (35s) *
+[dg] step  240 loss 0.7006 val qwk eyepacs_dg=0.504 idrid_dg=0.809 mean=0.6564 (35s) *
+[dg] step  320 loss 0.6204 val qwk eyepacs_dg=0.302 idrid_dg=0.811 mean=0.5563 (35s)
+[dg] step  400 loss 0.5720 val qwk eyepacs_dg=0.481 idrid_dg=0.887 mean=0.6840 (35s) *
+[dg] step  480 loss 0.5135 val qwk eyepacs_dg=0.562 idrid_dg=0.868 mean=0.7148 (35s) *
+[dg] step  560 loss 0.5972 val qwk eyepacs_dg=0.435 idrid_dg=0.869 mean=0.6519 (35s)
+[dg] step  640 loss 0.5289 val qwk eyepacs_dg=0.477 idrid_dg=0.901 mean=0.6887 (35s)
+[dg] step  720 loss 0.5420 val qwk eyepacs_dg=0.506 idrid_dg=0.856 mean=0.6811 (35s)
+[dg] step  800 loss 0.5392 val qwk eyepacs_dg=0.491 idrid_dg=0.791 mean=0.6409 (35s)
+[dg] step  880 loss 0.5557 val qwk eyepacs_dg=0.496 idrid_dg=0.845 mean=0.6702 (35s)
+[dg] step  960 loss 0.5470 val qwk eyepacs_dg=0.455 idrid_dg=0.830 mean=0.6424 (35s)
+[dg] step 1040 loss 0.5223 val qwk eyepacs_dg=0.516 idrid_dg=0.791 mean=0.6534 (35s)
+[dg] step 1120 loss 0.5257 val qwk eyepacs_dg=0.528 idrid_dg=0.824 mean=0.6764 (35s)
+[dg] step 1200 loss 0.5388 val qwk eyepacs_dg=0.525 idrid_dg=0.805 mean=0.6650 (35s)
+[predict] lodo_A_groupdro/seed1 tta=none aptos/trainval: n=3113 acc=0.670
+[predict] lodo_A_groupdro/seed1 tta=none eyepacs_dg/val: n=748 acc=0.765
+[predict] lodo_A_groupdro/seed1 tta=none idrid_dg/val: n=83 acc=0.663
+[predict] lodo_A_groupdro/seed1 tta=none aptos/test: n=549 acc=0.674
+[predict] lodo_A_groupdro/seed1 tta=none idrid_dg/test: n=103 acc=0.602
+[predict] lodo_A_groupdro/seed1 tta=none eyepacs_dg/test: n=5000 acc=0.751

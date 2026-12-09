@@ -1,0 +1,4 @@
+[predict] baseline_r50/seed1 tta=none eyepacs_dg/trainval: n=4996 acc=0.684
+[predict] baseline_r50/seed1 tta=none idrid_dg/trainval: n=413 acc=0.506
+[predict] baseline_r50/seed1 tta=none idrid_dg/test: n=103 acc=0.359
+[predict] baseline_r50/seed1 tta=none eyepacs_dg/test: n=5000 acc=0.679

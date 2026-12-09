@@ -21,3 +21,4 @@ logs_analyze.txt
 logs_repredict.txt
 logs_hires.txt
 logs_lodo.txt
+logs_*.txt

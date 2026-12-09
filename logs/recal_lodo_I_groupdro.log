@@ -1,0 +1,15 @@
+[recal] lodo_I_groupdro seed0 BN-adapted on idrid_dg pool (413 unlabelled) -> test n=103
+[recal] lodo_I_groupdro seed1 BN-adapted on idrid_dg pool (413 unlabelled) -> test n=103
+[recal] lodo_I_groupdro seed2 BN-adapted on idrid_dg pool (413 unlabelled) -> test n=103
+            exp   target                      bn                  threshold_rule   N  sens_mean  sens_sd  sens_min  spec_mean  spec_sd  draws_without_referable  threshold_mean  test_auc_referable
+lodo_I_groupdro idrid_dg           no adaptation   source val (no target labels)   0      0.875    0.000     0.875      0.410    0.000                        0           0.185                 NaN
+lodo_I_groupdro idrid_dg           no adaptation             few-shot (20 draws)  10      0.811    0.134     0.547      0.581    0.302                        0           0.399                 NaN
+lodo_I_groupdro idrid_dg           no adaptation             few-shot (20 draws)  25      0.801    0.081     0.688      0.656    0.251                        0           0.441                 NaN
+lodo_I_groupdro idrid_dg           no adaptation             few-shot (20 draws)  50      0.815    0.067     0.641      0.612    0.190                        0           0.384                 NaN
+lodo_I_groupdro idrid_dg           no adaptation whole labelled pool (reference) 413      0.797    0.000     0.797      0.538    0.000                        0           0.352               0.861
+lodo_I_groupdro idrid_dg BN-adapted (label-free)   source val (no target labels)   0      0.781    0.000     0.781      0.974    0.000                        0           0.185                 NaN
+lodo_I_groupdro idrid_dg BN-adapted (label-free)             few-shot (20 draws)  10      0.816    0.149     0.469      0.733    0.267                        0           0.211                 NaN
+lodo_I_groupdro idrid_dg BN-adapted (label-free)             few-shot (20 draws)  25      0.792    0.090     0.562      0.872    0.137                        0           0.204                 NaN
+lodo_I_groupdro idrid_dg BN-adapted (label-free)             few-shot (20 draws)  50      0.816    0.070     0.703      0.822    0.138                        0           0.146                 NaN
+lodo_I_groupdro idrid_dg BN-adapted (label-free) whole labelled pool (reference) 413      0.828    0.000     0.828      0.846    0.000                        0           0.092               0.910
+[recal] source threshold 0.185 (90% sensitivity on aptos/val, eyepacs_dg/val)

@@ -1,0 +1,16 @@
+[lesions] D:\rayanportfolio\oculoguard\runs\baseline_r50\seed0: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\baseline_r50\seed1: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\baseline_r50\seed2: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\lodo_E_dann\seed0: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\lodo_E_dann\seed1: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\lodo_E_dann\seed2: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\lodo_I_groupdro\seed0: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\lodo_I_groupdro\seed1: 81 images
+[lesions] D:\rayanportfolio\oculoguard\runs\lodo_I_groupdro\seed2: 81 images
+                   n  lesion_mass  ...  od_mass  od_enrichment_median
+exp                                ...                               
+baseline_r50     243        0.261  ...    0.020                 0.561
+lodo_E_dann      243        0.277  ...    0.025                 0.730
+lodo_I_groupdro  243        0.267  ...    0.016                 0.592
+
+[3 rows x 8 columns]

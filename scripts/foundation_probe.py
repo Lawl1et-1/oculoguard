@@ -49,6 +49,10 @@ def build(name: str):
         from huggingface_hub import hf_hub_download
         f = hf_hub_download("YukunZhou/RETFound_mae_natureCFP", "RETFound_mae_natureCFP.pth", token=token)
         m = timm.create_model("vit_large_patch16_224", pretrained=False, num_classes=0, global_pool="avg", fc_norm=False)
+        import argparse
+        # MAE training checkpoints may also store the run's argparse.Namespace; allow only that type
+        # and keep weights_only=True (no arbitrary unpickling).
+        torch.serialization.add_safe_globals([argparse.Namespace])
         sd = torch.load(f, map_location="cpu", weights_only=True)
         sd = sd.get("model", sd)
         sd = {k: v for k, v in sd.items() if not k.startswith(("head.", "decoder", "mask_token"))}

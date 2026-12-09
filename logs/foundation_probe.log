@@ -1,0 +1,46 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+D:\rayanportfolio\oculoguard\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in D:\rayanportfolio\oculoguard-wt-found\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+D:\rayanportfolio\oculoguard\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in D:\rayanportfolio\oculoguard-wt-found\.cache\huggingface\hub\models--timm--vit_large_patch16_224.mae. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+D:\rayanportfolio\oculoguard\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in D:\rayanportfolio\oculoguard-wt-found\.cache\huggingface\hub\models--timm--vit_large_patch16_224.augreg_in21k_ft_in1k. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+Unexpected keys (norm.bias, norm.weight) found while loading pretrained weights. This may be expected if model is being adapted.
+[probe] SKIP vit_l_mae_in1k: Error(s) in loading state_dict for VisionTransformer:
+	Missing key(s) in state_dict: "fc_norm.weight", "fc_norm.bias". 
+	Unexpected key(s) in state_dict: "norm.bias", "norm.weight". 
+[probe] vit_l_in21k aptos/train: 2563 images (142s)
+[probe] vit_l_in21k aptos/val: 550 images (174s)
+[probe] vit_l_in21k aptos/test: 549 images (205s)
+[probe] vit_l_in21k idrid_dg/trainval: 413 images (226s)
+[probe] vit_l_in21k idrid_dg/val: 83 images (230s)
+[probe] vit_l_in21k idrid_dg/test: 103 images (235s)
+[probe] vit_l_in21k eyepacs_dg/trainval: 4996 images (486s)
+[probe] vit_l_in21k eyepacs_dg/val: 748 images (524s)
+[probe] vit_l_in21k eyepacs_dg/test: 5000 images (776s)
+D:\rayanportfolio\oculoguard\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in D:\rayanportfolio\oculoguard-wt-found\.cache\huggingface\hub\models--timm--resnet50.tv2_in1k. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+[probe] vit_l_in21k C=0.001: APTOS val QWK 0.8273
+[probe] vit_l_in21k C=0.01: APTOS val QWK 0.8717
+[probe] vit_l_in21k C=0.1: APTOS val QWK 0.8560
+[probe] vit_l_in21k C=1.0: APTOS val QWK 0.8401
+[probe] probe_vit_l_in21k: C=0.01, APTOS val QWK 0.8717
+[probe] r50_in1k aptos/train: 2563 images (10s)
+[probe] r50_in1k aptos/val: 550 images (12s)
+[probe] r50_in1k aptos/test: 549 images (15s)
+[probe] r50_in1k idrid_dg/trainval: 413 images (16s)
+[probe] r50_in1k idrid_dg/val: 83 images (17s)
+[probe] r50_in1k idrid_dg/test: 103 images (17s)
+[probe] r50_in1k eyepacs_dg/trainval: 4996 images (37s)
+[probe] r50_in1k eyepacs_dg/val: 748 images (40s)
+[probe] r50_in1k eyepacs_dg/test: 5000 images (59s)
+[probe] r50_in1k C=0.001: APTOS val QWK 0.8280
+[probe] r50_in1k C=0.01: APTOS val QWK 0.8631
+[probe] r50_in1k C=0.1: APTOS val QWK 0.8561
+[probe] r50_in1k C=1.0: APTOS val QWK 0.8478
+[probe] probe_r50_in1k: C=0.01, APTOS val QWK 0.8631
+[probe] SKIP retfound_cfp: RETFound weights are gated: set HF_TOKEN after requesting access (see DATA.md)

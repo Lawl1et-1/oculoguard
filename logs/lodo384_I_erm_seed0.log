@@ -1,0 +1,22 @@
+[dg] lodo384_I_erm seed=0 method=erm train domains aptos:2530/542, eyepacs_dg:4214/742
+[dg] step   80 loss 1.0302 val qwk aptos=0.748 eyepacs_dg=0.309 mean=0.5286 (117s) *
+[dg] step  160 loss 0.7270 val qwk aptos=0.726 eyepacs_dg=0.169 mean=0.4477 (108s)
+[dg] step  240 loss 0.7009 val qwk aptos=0.846 eyepacs_dg=0.477 mean=0.6616 (108s) *
+[dg] step  320 loss 0.6066 val qwk aptos=0.856 eyepacs_dg=0.449 mean=0.6522 (109s)
+[dg] step  400 loss 0.5915 val qwk aptos=0.789 eyepacs_dg=0.357 mean=0.5730 (109s)
+[dg] step  480 loss 0.5711 val qwk aptos=0.869 eyepacs_dg=0.485 mean=0.6767 (109s) *
+[dg] step  560 loss 0.5466 val qwk aptos=0.894 eyepacs_dg=0.527 mean=0.7102 (109s) *
+[dg] step  640 loss 0.5278 val qwk aptos=0.896 eyepacs_dg=0.575 mean=0.7358 (109s) *
+[dg] step  720 loss 0.4919 val qwk aptos=0.901 eyepacs_dg=0.532 mean=0.7163 (109s)
+[dg] step  800 loss 0.4797 val qwk aptos=0.888 eyepacs_dg=0.508 mean=0.6980 (109s)
+[dg] step  880 loss 0.4718 val qwk aptos=0.893 eyepacs_dg=0.591 mean=0.7420 (109s) *
+[dg] step  960 loss 0.4517 val qwk aptos=0.894 eyepacs_dg=0.583 mean=0.7388 (109s)
+[dg] step 1040 loss 0.4350 val qwk aptos=0.906 eyepacs_dg=0.553 mean=0.7294 (109s)
+[dg] step 1120 loss 0.4438 val qwk aptos=0.892 eyepacs_dg=0.545 mean=0.7188 (109s)
+[dg] step 1200 loss 0.4650 val qwk aptos=0.889 eyepacs_dg=0.539 mean=0.7143 (109s)
+[predict] lodo384_I_erm/seed0 tta=none idrid_dg/trainval: n=413 acc=0.673
+[predict] lodo384_I_erm/seed0 tta=none aptos/val: n=550 acc=0.809
+[predict] lodo384_I_erm/seed0 tta=none eyepacs_dg/val: n=748 acc=0.781
+[predict] lodo384_I_erm/seed0 tta=none aptos/test: n=549 acc=0.812
+[predict] lodo384_I_erm/seed0 tta=none idrid_dg/test: n=103 acc=0.553
+[predict] lodo384_I_erm/seed0 tta=none eyepacs_dg/test: n=5000 acc=0.772

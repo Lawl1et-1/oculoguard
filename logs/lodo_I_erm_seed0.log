@@ -1,0 +1,23 @@
+[dg] lodo_I_erm seed=0 method=erm train domains aptos:2530/542, eyepacs_dg:4214/742
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+[dg] step   80 loss 1.0510 val qwk aptos=0.783 eyepacs_dg=0.242 mean=0.5125 (38s) *
+[dg] step  160 loss 0.7182 val qwk aptos=0.798 eyepacs_dg=0.173 mean=0.4856 (37s)
+[dg] step  240 loss 0.6790 val qwk aptos=0.838 eyepacs_dg=0.309 mean=0.5737 (37s) *
+[dg] step  320 loss 0.6214 val qwk aptos=0.856 eyepacs_dg=0.425 mean=0.6402 (37s) *
+[dg] step  400 loss 0.5953 val qwk aptos=0.805 eyepacs_dg=0.387 mean=0.5960 (37s)
+[dg] step  480 loss 0.5825 val qwk aptos=0.877 eyepacs_dg=0.463 mean=0.6698 (37s) *
+[dg] step  560 loss 0.5728 val qwk aptos=0.886 eyepacs_dg=0.504 mean=0.6950 (37s) *
+[dg] step  640 loss 0.5476 val qwk aptos=0.863 eyepacs_dg=0.538 mean=0.7006 (37s) *
+[dg] step  720 loss 0.5094 val qwk aptos=0.902 eyepacs_dg=0.429 mean=0.6659 (37s)
+[dg] step  800 loss 0.5062 val qwk aptos=0.877 eyepacs_dg=0.472 mean=0.6745 (37s)
+[dg] step  880 loss 0.4911 val qwk aptos=0.896 eyepacs_dg=0.570 mean=0.7334 (37s) *
+[dg] step  960 loss 0.4592 val qwk aptos=0.890 eyepacs_dg=0.542 mean=0.7159 (37s)
+[dg] step 1040 loss 0.4640 val qwk aptos=0.896 eyepacs_dg=0.544 mean=0.7199 (37s)
+[dg] step 1120 loss 0.4658 val qwk aptos=0.895 eyepacs_dg=0.552 mean=0.7235 (37s)
+[dg] step 1200 loss 0.4767 val qwk aptos=0.895 eyepacs_dg=0.564 mean=0.7297 (37s)
+[predict] lodo_I_erm/seed0 tta=none idrid_dg/trainval: n=413 acc=0.596
+[predict] lodo_I_erm/seed0 tta=none aptos/val: n=550 acc=0.822
+[predict] lodo_I_erm/seed0 tta=none eyepacs_dg/val: n=748 acc=0.785
+[predict] lodo_I_erm/seed0 tta=none aptos/test: n=549 acc=0.816
+[predict] lodo_I_erm/seed0 tta=none idrid_dg/test: n=103 acc=0.427
+[predict] lodo_I_erm/seed0 tta=none eyepacs_dg/test: n=5000 acc=0.780
