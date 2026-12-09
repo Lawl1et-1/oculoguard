@@ -1,0 +1,6 @@
+_base_: base_dg.yaml
+name: lodo_A_erm
+method: erm
+held_out: aptos
+train_domains: [eyepacs_dg, idrid_dg]
+eval_sets: [aptos/trainval, eyepacs_dg/val, idrid_dg/val, aptos/test, idrid_dg/test, eyepacs_dg/test]
