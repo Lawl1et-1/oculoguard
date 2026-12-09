@@ -135,7 +135,7 @@ def main(a):
     res = ROOT / "results"
     res.mkdir(exist_ok=True)
     exps = [e for e in ("baseline_r50", "hires384_r50", "hires512_r50") if seeds_of(e)]
-    lodo = sorted(p.name for p in RUNS_DIR.glob("lodo_*") if seeds_of(p.name))
+    lodo = sorted(p.name for p in RUNS_DIR.glob("lodo*_*") if seeds_of(p.name))
     rows, cache = [], {}
     for target in ("eyepacs_dg", "idrid_dg", "aptos"):
         cands = [e for e in exps + lodo if target not in train_domains(e)]
@@ -242,7 +242,7 @@ def main(a):
     # ----------------------------------------------------------------- uncertainty for the best new model per target
     sel = []
     for tgt_ds in ("eyepacs_dg", "idrid_dg", "aptos"):
-        cands = [e for e in lodo if e.startswith(f"lodo_{SHORT[tgt_ds]}_")]
+        cands = [e for e in lodo if e.split("_")[1] == SHORT[tgt_ds]]
         best, score = None, -np.inf
         for e in cands:
             vals = [json.loads((RUNS_DIR / e / f"seed{s}" / "train_summary.json").read_text(encoding="utf-8")).get("best_val_selection", np.nan)
