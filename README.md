@@ -1,5 +1,7 @@
 # OculoGuard
 
+[![tests](https://github.com/Lawl1et-1/oculoguard/actions/workflows/tests.yml/badge.svg)](https://github.com/Lawl1et-1/oculoguard/actions/workflows/tests.yml)
+
 **Domain generalisation and uncertainty for diabetic-retinopathy grading on retinal fundus photographs.**
 
 > ⚠️ **Experimental research tool, not a diagnostic device.** None of the models, numbers or
@@ -187,6 +189,66 @@ High-uncertainty cases *do* correlate with errors: dropping the 20% most uncerta
 ### Result files
 
 `results/main_table.md` · `paired_vs_baseline.md` · `gap_table.md` · `bootstrap_ci.csv` · `uncertainty.md` · `operating_point.md` · `gradcam_*_summary.md` · `gradcam_lesions_summary.md` · `quality.md` · `metrics_long.csv` (every run, set and metric).
+
+## Phase 2: trying to close the gap
+
+Phase 2 asks whether the gap shrinks with **more source domains, higher resolution, DG methods or a
+foundation backbone**, and, separately, what **target adaptation** buys. Each domain now has a labelled
+training partition and a **locked test** that no choice ever touches (DATA.md, phase 2). Near-duplicates
+between training partitions and locked tests are excluded (82 images; 321 near-exact pairs inside APTOS, 60 of
+them across its train/test split). All numbers below are on locked tests. Seeds 0–2 are averaged, and
+95% CIs are paired bootstraps, at patient level on EyePACS. Full tables: `results/phase2_table.md`,
+`phase2_paired.csv`, `phase2_bn_adapt.md`, `recalibration.csv`, `phase2_uncertainty.md`.
+
+### A. Pure domain generalisation (no target data at all)
+
+| model (trained on) | EyePACS QWK | EyePACS AUC | EyePACS ECE | EyePACS sens @ frozen thr | IDRiD QWK | IDRiD ECE | IDRiD sens / spec |
+|---|---|---|---|---|---|---|---|
+| baseline 224 px (APTOS) | 0.398 | 0.784 | 0.191 | 0.227 | 0.506 | 0.354 | 0.77 / 0.74 |
+| 384 px (APTOS) | **0.432*** | **0.814*** | 0.191 | **0.272*** | **0.638*** | 0.295 | 0.77 / 0.82 |
+| 512 px (APTOS) | 0.402 | 0.805* | 0.156* | 0.251* | 0.636* | 0.277 | 0.75 / 0.90 |
+| pooled ERM (2 domains) | 0.420 | 0.784 | **0.127*** | 0.278* | 0.524 | 0.214* | 0.97 / 0.39 |
+| GroupDRO (2 domains) | 0.397 | 0.777 | 0.154* | 0.207* (worse) | 0.585 | 0.197* | 0.88 / 0.41 |
+| MixStyle (2 domains) | 0.403 | 0.762* (worse) | 0.137* | **0.309*** | 0.626* | **0.086*** | 0.95 / 0.36 |
+| DANN (2 domains) | 0.427* | 0.791 | 0.161* | 0.231 | 0.597 | 0.137* | 0.94 / 0.36 |
+<!--COMBO-ROW-->
+
+`*` = paired 95% CI vs the 224 px baseline excludes 0 (better unless marked "worse"). "2 domains" = the two datasets other than the target (leave-one-domain-out).
+The threshold is frozen at 90% sensitivity on each model's own training-domain validation set.
+
+1. **Nothing closes the gap.** The best EyePACS QWK is 0.43, against 0.90 on APTOS. The best EyePACS sensitivity at a source-frozen threshold is 0.31, against a 0.90 target.
+2. **Resolution is the most consistent DG gain.** 384 px improves EyePACS QWK, AUC and sensitivity and IDRiD QWK, all significant. 512 px adds nothing over 384 px and costs about 2× the time.
+3. **A second training hospital mainly improves calibration.** EyePACS ECE −0.06* and IDRiD ECE −0.14*. Ranking (AUC) does not change.
+4. **GroupDRO, MixStyle and DANN do not beat pooled ERM.** Each wins one metric and loses another, and most paired CIs include 0. This is a negative result, consistent with DomainBed-style benchmarks.
+5. **Pooled models over-call IDRiD.** Sensitivity is about 0.95, but specificity falls to about 0.36–0.41. A source-frozen threshold does not transfer, in either direction.
+
+### B. Target adaptation (uses target images; not DG)
+
+| | BN re-estimated on the target's **unlabelled** training partition, same frozen threshold |
+|---|---|
+| baseline → EyePACS | AUC 0.784 → **0.804***, sens 0.23 → **0.62***, spec 0.98 → 0.82* |
+| DANN → EyePACS | AUC 0.791 → **0.807***, sens 0.23 → **0.71***, spec 0.98 → 0.76*, QWK 0.43 → 0.33* |
+| baseline → IDRiD | AUC 0.851 → **0.882***, QWK 0.51 → **0.63***, spec 0.74 → **0.95*** |
+| GroupDRO → IDRiD | AUC 0.861 → **0.910***, spec 0.41 → **0.97***, sens 0.88 → 0.78* |
+
+- **Label-free BN adaptation is the largest single effect in the project.** It moves the operating point back toward the intended trade-off in both directions: up on under-called EyePACS, down on over-called IDRiD. AUC also rises a little everywhere.
+- It matches phase-1 test-batch BN-adapt (EyePACS sens 0.617) without touching the evaluation images. It still misses 90% sensitivity on EyePACS.
+- **No label-free threshold recalibration is claimed.** Few-shot thresholds use N = 10/25/50 labelled target images, with 20 draws each. They are **unreliable at these N**: EyePACS sensitivity is 0.64 ± 0.23, 0.78 ± 0.24 and 0.91 ± 0.07, and single draws reach near-zero sensitivity at N ≤ 25. At N = 50, specificity falls to about 0.39. The limit is ranking (AUC about 0.80), not the threshold.
+
+### C. Foundation backbones (linear probe, APTOS only)
+<!--PROBE-TABLE-->
+
+### D. Uncertainty and Grad-CAM for the best models (chosen on source validation)
+
+- **Error detection by entropy barely changes.** On EyePACS it is 0.72 for both DANN and the baseline; on IDRiD it is 0.68 for GroupDRO vs 0.65 for the baseline.
+- **Shift detection** on EyePACS stays near chance (0.51–0.56): the models are still confidently wrong there.
+- **Grad-CAM vs IDRiD lesion masks** (81 images): lesion enrichment is 1.50 for the baseline, 1.54 for DANN and 1.57 for GroupDRO, all against 1.0 for a uniform map. Multi-domain training did not change *where* the network looks. The DANN model's training data includes IDRiD grading images, so its row is not fully independent of the masks.
+
+### Phase-2 limitations
+
+- **Label noise and grader shift.** EyePACS labels come from a single read and are known to be noisy. Some of the gap is labeller disagreement, which no image method can close.
+- **Small scale.** 3 seeds per DG method; DG hyper-parameters are fixed defaults, not tuned (DECISIONS P2-12). IDRiD's locked test is only 103 images, so its CIs are wide.
+- **RETFound was not evaluated.** The weights are gated (issue #10). The probe code path is ready and skips cleanly without a token.
 
 ## Data
 
