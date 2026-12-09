@@ -17,3 +17,19 @@ What the OFL means here:
 - No Reserved Font Name is declared, so even a modified version could keep the name. These copies are unmodified.
 
 Neither font has the narrow no-break space (U+202F) used in French typography. Browsers take that single invisible character from a system font.
+
+## Fundus photos in the static preview (`docs/img/`)
+
+The static preview contains 5 photos from the **Indian Diabetic Retinopathy Image Dataset (IDRiD)**, official test set of part B (Disease Grading), and images derived from them.
+
+- Dataset: P. Porwal, S. Pachade, R. Kamble, M. Kokare, G. Deshmukh, V. Sahasrabuddhe, F. Meriaudeau, "Indian Diabetic Retinopathy Image Dataset (IDRiD)", IEEE DataPort, 2018. doi:10.21227/H25W98
+- Paper: *Data* 3(3):25, 2018. doi:10.3390/data3030025
+- Licence: **CC BY 4.0** (https://creativecommons.org/licenses/by/4.0/), as stated on the IEEE DataPort page (checked 2026-12-09).
+- **Changes:**
+  - cropped to the retina and resized to 256 px;
+  - altered by the simulated camera;
+  - contrast-normalised ("What the models see");
+  - overlaid with Grad-CAM ("Evidence").
+- The image IDs are listed in `docs/ATTRIBUTION.md`, and the photos are credited on the page itself, in both languages. The dataset authors do not endorse this project.
+
+No APTOS 2019 or EyePACS image is redistributed anywhere in this repository. Their Kaggle competition terms do not allow it.

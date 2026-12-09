@@ -338,6 +338,13 @@ Two switches sit in the top-right corner:
 - **Light / dark theme.** It follows the system setting until you pick one, and remembers your choice. The photos and Grad-CAM maps are never recoloured.
 - **EN | FR.** It opens in French if the browser is French, otherwise in English, remembers your choice and switches without reloading. Medical terms follow French usage (stade, orientation, RD).
 
+**Static preview** (`docs/`, issue #37): the same page with no server.
+- It uses readings computed in advance by the same five models for 5 IDRiD photos (CC BY 4.0, credited on the page and in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)). There are no APTOS or EyePACS images, whose terms forbid redistribution.
+- The sliders step through 5 precomputed positions, one setting at a time, and there is no upload.
+- A "Static preview" banner says so in both languages, and the research-prototype disclaimer is kept.
+- Open `docs/index.html` with any static file server (for example `python -m http.server -d docs`). It is ready for GitHub Pages ("Deploy from branch: master /docs") but **not published**.
+- Rebuild it with `python scripts/build_static_preview.py` (about 3 min on a CPU), or with `--page-only` after editing the page.
+
 Every string is in one dictionary inside `app/static/index.html`. `tests/test_demo_i18n.py` checks that each key has both languages and is used by the page, that placeholders and proper nouns match, the exact disclaimer wording, and that there are no hard-coded colours and no external requests at all. Visual checks are in [app/CHECKLIST.md](app/CHECKLIST.md); design choices are UI-1 to UI-13 in DECISIONS.md.
 
 ## Reproduce
