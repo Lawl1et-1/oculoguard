@@ -40,4 +40,4 @@ The static preview contains **no** APTOS 2019 or EyePACS image.
 - `preprocessing_examples.png`
 - `augmentation_examples.png`
 
-They have been in the git history since phase 1. Both datasets come from Kaggle competitions whose terms restrict redistribution, so **this repository must not be made public while these files, or the commits that contain them, are present** (DECISIONS UI-22).
+They have been in the git history since phase 1. Both datasets come from Kaggle competitions whose terms restrict redistribution. The repository owner was told this and **chose to publish the repository as is** on 2026-12-09 (DECISIONS UI-22). The figures are low-resolution research illustrations, not the datasets. Anyone reusing them must check the APTOS 2019 and EyePACS competition terms. If a rights holder objects, the files will be removed.
