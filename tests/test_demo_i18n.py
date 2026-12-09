@@ -1,0 +1,131 @@
+"""Shift Lab page (app/static/index.html): translation dictionary and theme switch.
+
+Static checks only (no browser, no model): the page must stay self-consistent when strings are
+added or edited. The manual check list for what a static test cannot see is in app/CHECKLIST.md.
+"""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+import pytest
+
+PAGE = Path(__file__).resolve().parents[1] / "app" / "static" / "index.html"
+HTML = PAGE.read_text(encoding="utf-8")
+LANGS = ("en", "fr")
+PROTECTED = ("APTOS", "IDRiD", "EyePACS", "Grad-CAM", "QWK", "AUC", "OculoGuard", "ResNet50")
+# keys built at run time from a prefix and a known set of suffixes
+DYNAMIC = {
+    "ctl.": {"blur", "resolution", "exposure", "warmth", "noise", "fov_cut"},
+    "note.": {"photo", "seen", "evidence"},
+    "alt.": {"photo", "seen", "evidence"},
+    "grade.": {"0", "1", "2", "3", "4"},
+    "strip.": {"aptos", "idrid", "eyepacs"},
+    "hosp.": {"aptos.desc", "idrid.desc", "eyepacs.desc"},
+}
+
+
+def dictionary() -> dict:
+    m = re.search(r'<script type="application/json" id="i18n">(.*?)</script>', HTML, re.S)
+    assert m, "translation dictionary <script id=i18n> not found"
+    return json.loads(m.group(1))
+
+
+def script() -> str:
+    return "\n".join(re.findall(r"<script>(.*?)</script>", HTML, re.S))
+
+
+def used_keys() -> set[str]:
+    keys = set(re.findall(r'data-i18n(?:-aria|-alt|-title)?="([\w.]+)"', HTML))
+    keys |= set(re.findall(r"""\bt\(\s*["']([\w.]+)["']""", script()))
+    # ternaries such as t(v > 0 ? "warmth.warm" : "warmth.cool")
+    keys |= set(re.findall(r"""["']((?:warmth|ui\.theme|call|err|truth)\.[\w.]+)["']""", script()))
+    for prefix, suffixes in DYNAMIC.items():
+        keys |= {prefix + s for s in suffixes}
+    return keys
+
+
+I18N = dictionary()
+
+
+def test_every_key_has_both_languages():
+    for key, entry in I18N.items():
+        assert set(entry) == set(LANGS), f"{key}: languages {sorted(entry)}"
+        for lang in LANGS:
+            assert isinstance(entry[lang], str) and entry[lang].strip(), f"{key}: empty {lang} string"
+
+
+def test_every_key_used_by_the_page_exists():
+    missing = sorted(k for k in used_keys() if k not in I18N)
+    assert not missing, f"keys used in the page but missing from the dictionary: {missing}"
+
+
+def test_no_unused_keys():
+    unused = sorted(set(I18N) - used_keys())
+    assert not unused, f"dictionary keys never used by the page: {unused}"
+
+
+@pytest.mark.parametrize("key", sorted(I18N))
+def test_placeholders_match(key):
+    ph = {lang: sorted(re.findall(r"\{(\w+)\}", I18N[key][lang])) for lang in LANGS}
+    assert ph["en"] == ph["fr"], f"{key}: placeholders differ {ph}"
+
+
+@pytest.mark.parametrize("key", sorted(I18N))
+def test_proper_nouns_kept(key):
+    for term in PROTECTED:
+        if term in I18N[key]["en"]:
+            assert term in I18N[key]["fr"], f"{key}: '{term}' must not be translated"
+
+
+def test_disclaimer_wording():
+    d = I18N["disclaimer"]
+    assert d["en"] == "A research prototype, not a medical device. It must not be used to diagnose, screen or triage anyone."
+    assert d["fr"] == ("Prototype de recherche, pas un dispositif médical. "
+                       "Il ne doit pas être utilisé pour diagnostiquer, dépister ou trier des patients.")
+
+
+def test_no_hard_coded_english_in_dynamic_text():
+    """Text set from JavaScript goes through t(); no English sentence literal is left in the script."""
+    js = script()
+    js = re.sub(r"//[^\n]*", "", js)                     # comments
+    literals = re.findall(r'"([^"\n]{12,})"|`([^`\n]{12,})`', js)
+    prose = [a or b for a, b in literals if re.search(r"[A-Za-z]{3,} [a-z]{3,} [a-z]{3,}", a or b)]
+    assert not prose, f"untranslated sentences in the script: {prose}"
+
+
+def test_html_lang_and_theme_are_set_before_first_paint():
+    head = HTML.split("</head>")[0]
+    early = head.split("<style>")[0]
+    assert 'setAttribute("data-theme"' in early and 'setAttribute("lang"' in early
+    assert "prefers-color-scheme: dark" in early and "localStorage" in early and "try" in early
+
+
+def test_toggles_are_labelled():
+    assert re.search(r'<button[^>]*id="theme"[^>]*aria-pressed=[^>]*data-i18n-aria="ui.theme"', HTML)
+    assert re.search(r'<div class="langs" role="group" data-i18n-aria="ui.lang"', HTML)
+    for code, name in (("en", "English"), ("fr", "Français")):
+        assert re.search(rf'data-lang="{code}" lang="{code}" aria-label="{name}" aria-pressed=', HTML)
+
+
+def test_colours_come_from_theme_variables():
+    """Both themes define the same variables, and no rule outside the theme blocks hard-codes a theme colour."""
+    def block(sel):
+        m = re.search(re.escape(sel) + r"\s*\{(.*?)\}", HTML, re.S)
+        return set(re.findall(r"--([\w-]+):", m.group(1)))
+    light, dark = block(':root, [data-theme="light"]'), block('[data-theme="dark"]')
+    assert light == dark, f"variables only in one theme: {sorted(light ^ dark)}"
+    style = re.search(r"<style>(.*?)</style>", HTML, re.S).group(1)
+    rules = style.split('[data-theme="dark"] {', 1)[1].split("}", 1)[1]   # everything after the dark block
+    stray = sorted(set(re.findall(r"#[0-9A-Fa-f]{6}\b", rules)) - {"#e9eef2"})  # lens status text sits on the black lens
+    assert not stray, f"hard-coded colours outside the theme variables: {stray}"
+
+
+def test_no_new_external_requests():
+    """Only the existing Google Fonts stylesheet is fetched from outside; no CDN scripts, no tracking."""
+    urls = set(re.findall(r"https?://[^\s\"'<>)]+", HTML))
+    allowed = {"https://fonts.googleapis.com", "https://fonts.gstatic.com"}
+    bad = sorted(u for u in urls if not any(u.startswith(a) for a in allowed))
+    assert not bad, f"unexpected external URLs: {bad}"
+    assert not re.search(r"<script[^>]+src=", HTML), "no external or extra script files"
