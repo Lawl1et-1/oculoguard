@@ -170,9 +170,11 @@ def main(a):
                 lo, hi = ci(boots)
                 seed_q = [M.qwk(y, q[0].argmax(1)) for q in per]
                 seed_a = [M.safe_auc(y >= 2, q[0][:, 2:].sum(1)) for q in per]
-                # source reference: the same metrics on the model's own training domains' locked tests
+                # source reference: APTOS test for every model trained on APTOS (one common reference);
+                # models that never saw APTOS (APTOS held out) use their own training domains' locked tests
                 src_pts = []
-                for d in train_domains(e):
+                ref_doms = ["aptos"] if "aptos" in train_domains(e) else train_domains(e)
+                for d in ref_doms:
                     sp = [get_preds(e, s, d, "test") for s in s3]
                     if all(q is not None for q in sp):
                         src_pts.append(point(np.mean([q[0] for q in sp], 0), sp[0][1], t))
@@ -214,7 +216,7 @@ def main(a):
              "",
              "Seed-averaged predictions (seeds 0–2). 95% CI from bootstrap: **patient-level on EyePACS**, image-level on APTOS/IDRiD.",
              "*Sens/spec* use a threshold frozen on each model's **own training-domain validation** set (90% sensitivity there).",
-             "*Gap* = metric on the target minus the same metric on the model's own training domains' locked tests.",
+             "*Gap* = metric on the target minus the same model's metric on the APTOS locked test (for models trained without APTOS: on their own training domains' locked tests).",
              "QWK seed mean ± sd is over all seeds. No target data is used anywhere in this table (pure domain generalisation).", ""]
     for tgt in ("EyePACS", "IDRiD", "APTOS"):
         sub = df[df.target == tgt]
