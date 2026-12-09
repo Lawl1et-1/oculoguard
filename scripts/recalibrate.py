@@ -59,8 +59,8 @@ def gpu_step(exp: str, seeds, targets):
             if (out / f"{t}_test.npz").exists():
                 continue
             out.mkdir(parents=True, exist_ok=True)
-            pool = data.load_split(t, "trainval", cfg["cache_variant"], cfg["cache_size"])
-            test = data.load_split(t, "test", cfg["cache_variant"], cfg["cache_size"])
+            pool = data.load_split(t, "trainval", cfg["cache_variant"], cfg["cache_size"], in_memory=cfg.get("in_memory", True))
+            test = data.load_split(t, "test", cfg["cache_variant"], cfg["cache_size"], in_memory=cfg.get("in_memory", True))
             adapted = bn_adapt(base, pool, cfg, dev)  # unlabelled pool images only
             for name, sp in (("trainval", pool), ("test", test)):
                 logits, mc = plain(adapted, sp, cfg, dev, 0)
