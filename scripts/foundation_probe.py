@@ -48,14 +48,15 @@ def build(name: str):
             raise RuntimeError("RETFound weights are gated: set HF_TOKEN after requesting access (see DATA.md)")
         from huggingface_hub import hf_hub_download
         f = hf_hub_download("YukunZhou/RETFound_mae_natureCFP", "RETFound_mae_natureCFP.pth", token=token)
-        m = timm.create_model("vit_large_patch16_224", pretrained=False, num_classes=0, global_pool="avg")
+        m = timm.create_model("vit_large_patch16_224", pretrained=False, num_classes=0, global_pool="avg", fc_norm=False)
         sd = torch.load(f, map_location="cpu", weights_only=True)
         sd = sd.get("model", sd)
         sd = {k: v for k, v in sd.items() if not k.startswith(("head.", "decoder", "mask_token"))}
         missing, unexpected = m.load_state_dict(sd, strict=False)
         print(f"[probe] RETFound loaded; missing={missing} unexpected={unexpected[:5]}")
         return m
-    kw = {"global_pool": "avg"} if name.startswith("vit") else {}
+    # fc_norm=False: keep the checkpoint's final LayerNorm (MAE and AugReg ship `norm`, not `fc_norm`), then mean-pool tokens
+    kw = {"global_pool": "avg", "fc_norm": False} if name.startswith("vit") else {}
     return timm.create_model(TIMM[name], pretrained=True, num_classes=0, **kw)
 
 
@@ -69,7 +70,7 @@ def extract(name: str, batch: int, limit=None, random_weights=False):
         return out_dir
     if random_weights:  # smoke test of the code path without gated weights
         import timm
-        model = timm.create_model("vit_large_patch16_224", pretrained=False, num_classes=0, global_pool="avg")
+        model = timm.create_model("vit_large_patch16_224", pretrained=False, num_classes=0, global_pool="avg", fc_norm=False)
     else:
         model = build(name)
     model = model.to(dev).eval()
