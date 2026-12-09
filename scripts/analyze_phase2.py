@@ -198,6 +198,8 @@ def main(a):
     prs = []
     for (e, target_ds, split), (_, _, b_e) in cache.items():
         refs = ("baseline_r50", f"lodo_{SHORT[target_ds]}_erm") + (("hires384_r50",) if e.startswith("lodo384") else ())
+        if e == "probe_retfound_cfp":  # same frozen-probe protocol: fundus vs ImageNet pretraining (#10)
+            refs += ("probe_r50_in1k", "probe_vit_l_mae_in1k")
         for refm in refs:  # 384 px pooled models are also compared with 384 px APTOS-only (is the gain additive?)
             if refm == e or (refm, target_ds, split) not in cache:
                 continue

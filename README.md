@@ -242,7 +242,7 @@ The threshold is frozen at 90% sensitivity on each model's own training-domain v
 
 ### C. Foundation backbones (linear probe, APTOS only)
 
-Frozen features, logistic regression with C chosen on APTOS val, one seed, 224 px. RETFound could not be evaluated: its weights are gated (#10). The code path is ready.
+Frozen features, logistic regression with C chosen on APTOS val, one seed, 224 px, same images and bootstrap for every row. RETFound = colour-fundus MAE ViT-L (Zhou et al., Nature 2023; CC BY-NC 4.0, used non-commercially; weights not redistributed).
 
 | backbone | APTOS test QWK | EyePACS QWK / AUC | IDRiD QWK / AUC |
 |---|---|---|---|
@@ -250,8 +250,13 @@ Frozen features, logistic regression with C chosen on APTOS val, one seed, 224 p
 | ResNet50 IN-1k, probe | 0.82 | 0.263 / 0.680 | 0.350 / 0.755 |
 | ViT-L IN-21k, probe | 0.90 | 0.290 / 0.720 | 0.445 / 0.849 |
 | MAE ViT-L IN-1k (RETFound's starting point), probe | 0.87 | 0.241 / 0.648 | 0.394 / 0.853 |
+| **RETFound (fundus MAE ViT-L), probe** | 0.89 | 0.263 / 0.707 | **0.577 / 0.875** |
 
-**Generic ImageNet foundation features transfer worse than a fine-tuned ResNet50.** On EyePACS every probe is significantly worse on QWK, AUC and sensitivity. A probe can match the baseline on the source (ViT-L reaches 0.90) and still lose more across hospitals. Whether *fundus* pretraining helps remains untested.
+- **Fundus pretraining beats ImageNet pretraining under the same frozen-probe protocol.**
+  - RETFound vs the ImageNet ResNet50 probe: EyePACS AUC +0.026*, ECE −0.027*, QWK unchanged (−0.001), sensitivity at the frozen threshold −0.043*. IDRiD QWK +0.227*, AUC +0.120*, ECE −0.168*, sensitivity +0.141*.
+  - RETFound vs the same architecture and method pretrained on ImageNet (MAE ViT-L): EyePACS AUC +0.059*; IDRiD QWK +0.183*.
+- **A frozen RETFound probe still does not beat a fine-tuned ImageNet ResNet50 on EyePACS.** QWK is −0.135* and AUC −0.077*. On IDRiD the difference is not significant (QWK +0.071, AUC +0.024), with better calibration (ECE −0.143*).
+- **The cross-hospital gap is not closed.** The EyePACS QWK gap for the probe is −0.62, against −0.50 for the baseline. Fundus pretraining improves *frozen* features; whether it helps after partial fine-tuning is the open question.
 
 ### D. Uncertainty and Grad-CAM for the best models (chosen on source validation)
 

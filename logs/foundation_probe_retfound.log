@@ -1,0 +1,15 @@
+[probe] RETFound loaded; missing=[] unexpected=[]
+[probe] retfound_cfp aptos/train: 2563 images (146s)
+[probe] retfound_cfp aptos/val: 550 images (176s)
+[probe] retfound_cfp aptos/test: 549 images (206s)
+[probe] retfound_cfp idrid_dg/trainval: 413 images (227s)
+[probe] retfound_cfp idrid_dg/val: 83 images (231s)
+[probe] retfound_cfp idrid_dg/test: 103 images (237s)
+[probe] retfound_cfp eyepacs_dg/trainval: 4996 images (501s)
+[probe] retfound_cfp eyepacs_dg/val: 748 images (540s)
+[probe] retfound_cfp eyepacs_dg/test: 5000 images (808s)
+[probe] retfound_cfp C=0.001: APTOS val QWK 0.8591
+[probe] retfound_cfp C=0.01: APTOS val QWK 0.8693
+[probe] retfound_cfp C=0.1: APTOS val QWK 0.8639
+[probe] retfound_cfp C=1.0: APTOS val QWK 0.8626
+[probe] probe_retfound_cfp: C=0.01, APTOS val QWK 0.8693
