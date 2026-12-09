@@ -211,7 +211,7 @@ them across its train/test split). All numbers below are on locked tests. Seeds 
 | GroupDRO (2 domains) | 0.397 | 0.777 | 0.154* | 0.207* (worse) | 0.585 | 0.197* | 0.88 / 0.41 |
 | MixStyle (2 domains) | 0.403 | 0.762* (worse) | 0.137* | **0.309*** | 0.626* | **0.086*** | 0.95 / 0.36 |
 | DANN (2 domains) | 0.427* | 0.791 | 0.161* | 0.231 | 0.597 | 0.137* | 0.94 / 0.36 |
-<!--COMBO-ROW-->
+| 384 px pooled ERM (2 domains) | 0.401 | 0.802* | 0.172* | 0.204* (worse) | 0.513 | 0.134* | 0.95 / 0.36 |
 
 `*` = paired 95% CI vs the 224 px baseline excludes 0 (better unless marked "worse"). "2 domains" = the two datasets other than the target (leave-one-domain-out).
 The threshold is frozen at 90% sensitivity on each model's own training-domain validation set.
@@ -220,7 +220,8 @@ The threshold is frozen at 90% sensitivity on each model's own training-domain v
 2. **Resolution is the most consistent DG gain.** 384 px improves EyePACS QWK, AUC and sensitivity and IDRiD QWK, all significant. 512 px adds nothing over 384 px and costs about 2× the time.
 3. **A second training hospital mainly improves calibration.** EyePACS ECE −0.06* and IDRiD ECE −0.14*. Ranking (AUC) does not change.
 4. **GroupDRO, MixStyle and DANN do not beat pooled ERM.** Each wins one metric and loses another, and most paired CIs include 0. This is a negative result, consistent with DomainBed-style benchmarks.
-5. **Pooled models over-call IDRiD.** Sensitivity is about 0.95, but specificity falls to about 0.36–0.41. A source-frozen threshold does not transfer, in either direction.
+5. **The 384 px and multi-domain gains do not add up.** On EyePACS, 384 px pooled is *worse* than 384 px APTOS-only: QWK −0.030*, AUC −0.011*, sensitivity −0.067*. On IDRiD it gives the best referable AUC in phase 2 (0.912, +0.043* vs 384 px APTOS-only) but a lower QWK. It also has the highest source-validation score, so **source validation does not predict target performance**.
+6. **Pooled models over-call IDRiD.** Sensitivity is about 0.95, but specificity falls to about 0.36–0.41. A source-frozen threshold does not transfer, in either direction.
 
 ### B. Target adaptation (uses target images; not DG)
 
@@ -236,13 +237,29 @@ The threshold is frozen at 90% sensitivity on each model's own training-domain v
 - **No label-free threshold recalibration is claimed.** Few-shot thresholds use N = 10/25/50 labelled target images, with 20 draws each. They are **unreliable at these N**: EyePACS sensitivity is 0.64 ± 0.23, 0.78 ± 0.24 and 0.91 ± 0.07, and single draws reach near-zero sensitivity at N ≤ 25. At N = 50, specificity falls to about 0.39. The limit is ranking (AUC about 0.80), not the threshold.
 
 ### C. Foundation backbones (linear probe, APTOS only)
-<!--PROBE-TABLE-->
+
+Frozen features, logistic regression with C chosen on APTOS val, one seed, 224 px. RETFound could not be evaluated: its weights are gated (#10). The code path is ready.
+
+| backbone | APTOS test QWK | EyePACS QWK / AUC | IDRiD QWK / AUC |
+|---|---|---|---|
+| fine-tuned ResNet50 (baseline, for reference) | 0.90 | **0.398 / 0.784** | **0.506 / 0.851** |
+| ResNet50 IN-1k, probe | 0.82 | 0.263 / 0.680 | 0.350 / 0.755 |
+| ViT-L IN-21k, probe | 0.90 | 0.290 / 0.720 | 0.445 / 0.849 |
+| MAE ViT-L IN-1k (RETFound's starting point), probe | 0.87 | 0.241 / 0.648 | 0.394 / 0.853 |
+
+**Generic ImageNet foundation features transfer worse than a fine-tuned ResNet50.** On EyePACS every probe is significantly worse on QWK, AUC and sensitivity. A probe can match the baseline on the source (ViT-L reaches 0.90) and still lose more across hospitals. Whether *fundus* pretraining helps remains untested.
 
 ### D. Uncertainty and Grad-CAM for the best models (chosen on source validation)
 
-- **Error detection by entropy barely changes.** On EyePACS it is 0.72 for both DANN and the baseline; on IDRiD it is 0.68 for GroupDRO vs 0.65 for the baseline.
-- **Shift detection** on EyePACS stays near chance (0.51–0.56): the models are still confidently wrong there.
-- **Grad-CAM vs IDRiD lesion masks** (81 images): lesion enrichment is 1.50 for the baseline, 1.54 for DANN and 1.57 for GroupDRO, all against 1.0 for a uniform map. Multi-domain training did not change *where* the network looks. The DANN model's training data includes IDRiD grading images, so its row is not fully independent of the masks.
+- **Uncertainty:** the best model per target by training-domain validation is 384 px pooled ERM for both EyePACS and IDRiD.
+  - Error detection by entropy barely changes: AUROC 0.725 vs 0.721 for the baseline on EyePACS, and 0.658 vs 0.645 on IDRiD.
+  - On IDRiD, mutual information flags errors better: 0.72 vs 0.62.
+  - Shift detection on EyePACS stays at chance (0.48–0.50): the models are still *confidently* wrong there.
+- **Grad-CAM vs IDRiD lesion masks** (81 images; best 224 px LODO models, 3 seeds each):
+  - Lesion enrichment is 1.50 for the baseline, 1.54 for DANN and 1.57 for GroupDRO, against 1.0 for a uniform map.
+  - CAM-peak pointing hits a lesion in 41%, 40% and 33% of images, against 18% by chance.
+  - Multi-domain training did not change *where* the network looks.
+  - The DANN model was trained on IDRiD grading images, so its row is not fully independent of the masks.
 
 ### Phase-2 limitations
 

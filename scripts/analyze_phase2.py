@@ -197,7 +197,8 @@ def main(a):
     # paired table (recomputed cleanly from cache)
     prs = []
     for (e, target_ds, split), (_, _, b_e) in cache.items():
-        for refm in ("baseline_r50", f"lodo_{SHORT[target_ds]}_erm"):
+        refs = ("baseline_r50", f"lodo_{SHORT[target_ds]}_erm") + (("hires384_r50",) if e.startswith("lodo384") else ())
+        for refm in refs:  # 384 px pooled models are also compared with 384 px APTOS-only (is the gain additive?)
             if refm == e or (refm, target_ds, split) not in cache:
                 continue
             b_r = cache[(refm, target_ds, split)][2]
