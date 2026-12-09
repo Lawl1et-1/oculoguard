@@ -1,0 +1,10 @@
+# Resolution study (issue #11): the reference baseline_r50 at 384 px; only resolution changes.
+# Cache 440 px keeps the 224/256 input/cache ratio. Effective batch 32 via gradient accumulation.
+_base_: base.yaml
+name: hires384_r50
+cache_size: 440
+input_size: 384
+micro_batch: 16              # measured peak ~4.2 GB under the 85% cap (BN sees micro-batch statistics)
+eval_batch_size: 16
+in_memory: false             # memory-map the large caches
+tta_modes: [none]
