@@ -1,0 +1,6 @@
+_base_: base_dg.yaml
+name: lodo_I_mixstyle
+method: mixstyle
+held_out: idrid_dg
+train_domains: [aptos, eyepacs_dg]
+eval_sets: [idrid_dg/trainval, aptos/val, eyepacs_dg/val, aptos/test, idrid_dg/test, eyepacs_dg/test]
