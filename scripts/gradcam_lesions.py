@@ -38,7 +38,8 @@ from oculoguard.predict import load_model  # noqa: E402
 from oculoguard.preprocess import clahe, crop_pad_resize, disc_mask, find_disc, load_rgb  # noqa: E402
 from oculoguard.utils import device, set_seed  # noqa: E402
 
-SEG = next((ROOT / "data" / "raw" / "idrid").rglob("A. Segmentation"))
+from oculoguard.data import DATA_DIR  # noqa: E402
+SEG = next((DATA_DIR / "raw" / "idrid").rglob("A. Segmentation"))
 LESIONS = {"MA": "1. Microaneurysms", "HE": "2. Haemorrhages", "EX": "3. Hard Exudates", "SE": "4. Soft Exudates"}
 
 
@@ -97,12 +98,12 @@ def main(a):
         print(f"[lesions] {run}: {len(items)} images")
     df = pd.DataFrame(rows)
     (ROOT / "results").mkdir(exist_ok=True)
-    df.to_csv(ROOT / "results" / "gradcam_lesions.csv", index=False)
+    df.to_csv(ROOT / "results" / f"{a.out}.csv", index=False)
     summ = df.groupby("exp").agg(n=("image", "size"), lesion_mass=("lesion_mass", "mean"), lesion_area=("lesion_area", "mean"),
                                  enrichment_median=("enrichment", "median"), pointing=("pointing", "mean"),
                                  pointing_chance=("pointing_chance", "mean"), od_mass=("od_mass", "mean"),
                                  od_enrichment_median=("od_enrichment", "median")).round(3)
-    (ROOT / "results" / "gradcam_lesions_summary.md").write_text(encoding="utf-8", data=(
+    (ROOT / "results" / f"{a.out}_summary.md").write_text(encoding="utf-8", data=(
         "Grad-CAM vs IDRiD lesion masks (81 images with DR; lesions dilated 3 px at 224 px). "
         "enrichment = CAM share on lesions / lesion share of FOV (1 = uniform map). "
         "pointing = CAM peak on a lesion; pointing_chance = expected hit rate of a random point.\n\n"
@@ -113,4 +114,5 @@ def main(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("runs", nargs="+")
+    ap.add_argument("--out", default="gradcam_lesions", help="results/<out>.csv and <out>_summary.md")
     main(ap.parse_args())
