@@ -336,6 +336,7 @@ Pick a photo, then degrade the camera that took it (defocus, resolution, exposur
 Two switches sit in the top-right corner:
 
 - **Light / dark theme.** It follows the system setting until you pick one, and remembers your choice. The photos and Grad-CAM maps are never recoloured.
+- **Any screen size.** The layout is the same from 375 px phones up to 1536 px. Wider screens scale everything up by one factor (up to 1.25× at 1920 px), and from 2560 px the page is capped at 1760 px and centred on a backdrop.
 - **EN | FR.** It opens in French if the browser is French, otherwise in English, remembers your choice and switches without reloading. Medical terms follow French usage (stade, orientation, RD).
 
 **Static preview** (`docs/`, issue #37): the same page with no server.

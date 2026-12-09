@@ -148,3 +148,19 @@ def test_bundled_fonts_exist_with_licences():
     for lic in ("OFL-Archivo.txt", "OFL-AtkinsonHyperlegible.txt"):
         text = (fonts / lic).read_text(encoding="utf-8")
         assert "SIL Open Font License, Version 1.1" in text, f"{lic}: not the OFL 1.1 text"
+
+
+def test_wide_screen_layout():
+    """#46: fluid container up to 1760 px; one scale factor --s (1 below 1536 px, capped at 1.25) set before
+    the first paint; a backdrop beyond the page on very wide screens; the phone rules unchanged."""
+    style = re.search(r"<style>(.*?)</style>", HTML, re.S).group(1)
+    page = re.search(r"\.page \{([^}]*)\}", style).group(1)
+    assert "max-width: 1760px" in page and "clamp(" in page, f"fluid container expected, got: {page}"
+    early = HTML.split("</head>")[0].split("<style>")[0]
+    assert re.search(r'setProperty\("--s", Math\.min\(1\.25, Math\.max\(1, \(window\.innerWidth \|\| 1280\) / 1536\)\)', early), \
+        "scale factor must be set in <head>, 1 up to 1536 px and capped at 1.25"
+    assert style.count("var(--s, 1)") >= 30, "type and components should scale with --s"
+    assert re.search(r"@media \(min-width: 1900px\) \{\s*html \{ background: var\(--edge\); \}", style)
+    phone = re.search(r"@media \(max-width: 560px\) \{(.*?)\n  \}", style, re.S).group(1)
+    assert ".l1 { font-size: 56px; } .l2 { font-size: 27px; } .l3 { font-size: 19px; } .l4 { font-size: 15px; } .l5 { font-size: 11.5px; }" in phone
+    assert ".page { padding: 14px 18px 48px; }" in phone
