@@ -122,10 +122,21 @@ def test_colours_come_from_theme_variables():
     assert not stray, f"hard-coded colours outside the theme variables: {stray}"
 
 
-def test_no_new_external_requests():
-    """Only the existing Google Fonts stylesheet is fetched from outside; no CDN scripts, no tracking."""
-    urls = set(re.findall(r"https?://[^\s\"'<>)]+", HTML))
-    allowed = {"https://fonts.googleapis.com", "https://fonts.gstatic.com"}
-    bad = sorted(u for u in urls if not any(u.startswith(a) for a in allowed))
-    assert not bad, f"unexpected external URLs: {bad}"
+def test_no_external_requests():
+    """The page works fully offline: no outside host at all (fonts are bundled), no external scripts."""
+    urls = sorted(set(re.findall(r"https?://[^\s\"'<>)]+", HTML)))
+    assert not urls, f"external URLs in the page: {urls}"
     assert not re.search(r"<script[^>]+src=", HTML), "no external or extra script files"
+
+
+def test_bundled_fonts_exist_with_licences():
+    fonts = PAGE.parent / "fonts"
+    refs = re.findall(r'url\("(fonts/[^"]+)"\)', HTML)
+    assert len(refs) >= 4, "expected @font-face rules for Archivo and Atkinson Hyperlegible"
+    for ref in refs:
+        f = PAGE.parent / ref
+        assert f.exists(), f"missing font file {ref}"
+        assert f.read_bytes()[:4] in (b"\x00\x01\x00\x00", b"OTTO", b"wOFF", b"wOF2"), f"{ref} is not a font file"
+    for lic in ("OFL-Archivo.txt", "OFL-AtkinsonHyperlegible.txt"):
+        text = (fonts / lic).read_text(encoding="utf-8")
+        assert "SIL Open Font License, Version 1.1" in text, f"{lic}: not the OFL 1.1 text"

@@ -17,6 +17,7 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import mimetypes
 import os
 import sys
 import threading
@@ -34,6 +35,7 @@ import pandas as pd  # noqa: E402
 import torch  # noqa: E402
 from fastapi import FastAPI, HTTPException  # noqa: E402
 from fastapi.responses import FileResponse  # noqa: E402
+from fastapi.staticfiles import StaticFiles  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
 sys.path.insert(0, str(ROOT / "src"))
@@ -186,6 +188,10 @@ def build_app(ens: Ensemble, gallery) -> FastAPI:
     @app.get("/")
     def index():
         return FileResponse(STATIC / "index.html")
+
+    # bundled fonts (SIL OFL 1.1): the page makes no request outside this server
+    mimetypes.add_type("font/ttf", ".ttf")  # not registered by default on Windows
+    app.mount("/fonts", StaticFiles(directory=STATIC / "fonts"), name="fonts")
 
     @app.get("/api/meta")
     def meta():

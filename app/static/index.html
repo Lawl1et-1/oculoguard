@@ -24,10 +24,18 @@
   }
 })();
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/Archivo-Variable.ttf" as="font" type="font/ttf" crossorigin>
 <style>
+  /* ---------- fonts: bundled with the app (SIL OFL 1.1, see app/static/fonts/OFL-*.txt); no outside request ---------- */
+  @font-face { font-family: "Archivo"; src: url("fonts/Archivo-Variable.ttf") format("truetype");
+               font-weight: 100 900; font-stretch: 62% 125%; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype");
+               font-weight: 400; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype");
+               font-weight: 700; font-style: normal; font-display: swap; }
+  @font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Italic.ttf") format("truetype");
+               font-weight: 400; font-style: italic; font-display: swap; }
+
   /* ---------- colours: defined once per theme ---------- */
   :root, [data-theme="light"] {
     color-scheme: light;
@@ -480,6 +488,8 @@ function fitChart() {
     const k = Math.min(1, size(l1) / (1.6 * size(lines[1])));   // keep line 1 at least 1.6x line 2
     if (k < 1) lines.slice(1).forEach(el => { el.style.fontSize = `${Math.max(11, size(el) * k).toFixed(1)}px`; });
   }
+  // last resort on very narrow screens (< 320 px): the 11 px floor must never clip a line
+  lines.forEach(el => { if (ratio(el) < 1) el.style.fontSize = `${(size(el) * ratio(el) * 0.98).toFixed(1)}px`; });
 }
 
 // ---------------------------------------------------------------- page
