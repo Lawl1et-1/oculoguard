@@ -22,7 +22,12 @@ from analyze_phase2 import (KEYS, NICE, ROOT, boot_indices, ci, fmt, frozen_thre
                             groups_for, point)
 
 PAIRS = [("baseline_r50", "eyepacs_dg"), ("baseline_r50", "idrid_dg"),
-         ("lodo_E_dann", "eyepacs_dg"), ("lodo_I_groupdro", "idrid_dg")]
+         ("lodo_E_dann", "eyepacs_dg"), ("lodo_I_groupdro", "idrid_dg"),
+         ("hires384_r50", "eyepacs_dg"), ("hires384_r50", "idrid_dg"),          # issue #26: does 384 px stack with BN?
+         ("lodo384_E_erm", "eyepacs_dg"), ("lodo384_I_erm", "idrid_dg")]
+# both models BN-adapted, same images and resamples: does the training-side change still help after adaptation?
+CROSS = [("hires384_r50", "baseline_r50", "eyepacs_dg"), ("hires384_r50", "baseline_r50", "idrid_dg"),
+         ("lodo384_E_erm", "hires384_r50", "eyepacs_dg"), ("lodo384_I_erm", "hires384_r50", "idrid_dg")]
 SEEDS = (0, 1, 2)
 
 
@@ -63,6 +68,29 @@ def main(a):
     for r in rows:
         md.append(f"| {r['model']} | {r['target']} | {r['n']} | {r['metric']} | {fmt(r['no_adapt'])} | {fmt(r['bn_adapted'])} | "
                   f"{fmt(r['delta'], r['lo'], r['hi'], sign=True)}{'*' if r['sig'] else ''} |")
+    crows = []
+    for ea, eb, ds in CROSS:
+        A, B = avg(ea, ds, f"bnpool_{ds}"), avg(eb, ds, f"bnpool_{ds}")
+        if A is None or B is None:
+            print(f"[bn] skip cross {ea} vs {eb} {ds}: missing predictions")
+            continue
+        assert (A[2] == B[2]).all(), "image order differs"
+        ta, tb = frozen_threshold(ea, SEEDS), frozen_threshold(eb, SEEDS)
+        y, g = A[1], groups_for(ds, A[2])
+        pa, pb = point(A[0], y, ta), point(B[0], y, tb)
+        idx = boot_indices(len(y), g, a.n_boot, zlib.crc32(f"bncross|{ds}".encode()))
+        d = np.array([point(A[0][i], y[i], ta) - point(B[0][i], y[i], tb) for i in idx])
+        lo, hi = ci(d)
+        for k, key in enumerate(KEYS):
+            crows.append(dict(model=ea, vs=eb, target=NICE[ds], metric=key, model_bn=pa[k], vs_bn=pb[k],
+                              delta=pa[k] - pb[k], lo=lo[k], hi=hi[k], sig=bool(lo[k] > 0 or hi[k] < 0)))
+    if crows:
+        pd.DataFrame(crows).to_csv(out / "phase2_bn_adapt_cross.csv", index=False)
+        md += ["", "## Both models BN-adapted: paired difference (each with its own frozen threshold)", "",
+               "| model | vs | target | metric | model | vs | Δ [95% CI] |", "|---|---|---|---|---|---|---|"]
+        for r in crows:
+            md.append(f"| {r['model']} | {r['vs']} | {r['target']} | {r['metric']} | {fmt(r['model_bn'])} | "
+                      f"{fmt(r['vs_bn'])} | {fmt(r['delta'], r['lo'], r['hi'], sign=True)}{'*' if r['sig'] else ''} |")
     (out / "phase2_bn_adapt.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     print("\n".join(md))
 
