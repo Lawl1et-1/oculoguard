@@ -113,11 +113,12 @@ the code repository `github.com/rmaphoh/RETFound_MAE` (LICENSE file) and the mod
   personal access token. Anonymous download is refused. Unofficial mirrors are deliberately not used.
 - **File:** `RETFound_mae_natureCFP.pth`, about 3.95 GB (a pickled PyTorch checkpoint; only the
   encoder weights are loaded, and decoder and mask-token keys are dropped).
-- **Status:** no Hugging Face credential exists on the machine used for this project (checked: no
-  `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN` environment variable, no cached token file), so RETFound was
-  **not evaluated**. No RETFound number appears anywhere in this repository.
+- **Status (2026-12-09):** access was granted to the project owner. The frozen-feature linear probe was run
+  with the owner's token read from the user environment: never printed, logged or written to a file. The
+  checkpoint loaded with no missing or unexpected encoder keys. The 3.95 GB file is in the git-ignored
+  `.cache/huggingface/` on D: and is **not** redistributed. Results: README "Phase 2", section C.
 
-**To run the planned probe once access is granted** (frozen features + logistic regression, same
+**To reproduce the probe** (requires your own approved access) (frozen features + logistic regression, same
 APTOS-only training, same locked tests and bootstrap as the other probes; fp32 inference with batch 32 peaked at
 1.45 GB of GPU memory and about 13 min for 15k images with the same ViT-L architecture):
 
