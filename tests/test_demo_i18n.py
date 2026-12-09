@@ -40,7 +40,7 @@ def used_keys() -> set[str]:
     keys = set(re.findall(r'data-i18n(?:-aria|-alt|-title)?="([\w.]+)"', HTML))
     keys |= set(re.findall(r"""\bt\(\s*["']([\w.]+)["']""", script()))
     # ternaries such as t(v > 0 ? "warmth.warm" : "warmth.cool")
-    keys |= set(re.findall(r"""["']((?:warmth|ui\.theme|call|err|truth)\.[\w.]+)["']""", script()))
+    keys |= set(re.findall(r"""["']((?:warmth|ui\.theme|call|err|truth|intro|preview)\.[\w.]+)["']""", script()))
     for prefix, suffixes in DYNAMIC.items():
         keys |= {prefix + s for s in suffixes}
     return keys

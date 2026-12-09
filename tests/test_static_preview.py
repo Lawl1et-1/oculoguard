@@ -83,3 +83,17 @@ def test_nothing_loaded_from_outside():
     js = (DOCS / "preview-data.js").read_text(encoding="utf-8")
     assert not re.search(r"https?://", js), "readings must reference local files only"
     assert "data:image" not in js, "images are separate files, not inlined"
+
+
+def test_preview_notice_is_a_discreet_line_at_the_end_and_disclaimer_stays_on_top():
+    """#40: the 'static preview' notice sits after the footer as one short line with a 'more info' toggle;
+    the research-prototype disclaimer stays in the hero, above the photos."""
+    page = (DOCS / "index.html").read_text(encoding="utf-8")
+    body = page.split("<body>", 1)[1]
+    pos = {k: body.find(v) for k, v in {"disclaimer": 'data-i18n="disclaimer"', "tray": 'id="tray"',
+                                        "footer": "<footer", "notice": 'id="previewbar"', "attrib": 'id="attrib"'}.items()}
+    assert all(v >= 0 for v in pos.values()), pos
+    assert pos["disclaimer"] < pos["tray"], "the disclaimer must stay at the top"
+    assert pos["footer"] < pos["notice"] < pos["attrib"], "the preview notice belongs at the end, before the attribution"
+    assert re.search(r'<button[^>]*id="previewmore"[^>]*aria-expanded="false"[^>]*aria-controls="previewnote"', body)
+    assert re.search(r'id="previewnote"[^>]*hidden', body), "the full explanation is collapsed by default"
