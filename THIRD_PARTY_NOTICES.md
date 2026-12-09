@@ -32,4 +32,12 @@ The static preview contains 5 photos from the **Indian Diabetic Retinopathy Imag
   - overlaid with Grad-CAM ("Evidence").
 - The image IDs are listed in `docs/ATTRIBUTION.md`, and the photos are credited on the page itself, in both languages. The dataset authors do not endorse this project.
 
-No APTOS 2019 or EyePACS image is redistributed anywhere in this repository. Their Kaggle competition terms do not allow it.
+The static preview contains **no** APTOS 2019 or EyePACS image.
+
+**Correction (issue #42):** an earlier version of this file said no APTOS or EyePACS image was redistributed anywhere in the repository. That was wrong. Ten phase-1 figures in `figures/` are derived from APTOS 2019 and EyePACS test photos:
+- `gradcam_*_aptos_test.png` (4)
+- `gradcam_*_eyepacs_test.png` (4)
+- `preprocessing_examples.png`
+- `augmentation_examples.png`
+
+They have been in the git history since phase 1. Both datasets come from Kaggle competitions whose terms restrict redistribution, so **this repository must not be made public while these files, or the commits that contain them, are present** (DECISIONS UI-22).
