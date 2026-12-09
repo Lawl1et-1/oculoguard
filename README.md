@@ -231,9 +231,13 @@ The threshold is frozen at 90% sensitivity on each model's own training-domain v
 | DANN → EyePACS | AUC 0.791 → **0.807***, sens 0.23 → **0.71***, spec 0.98 → 0.76*, QWK 0.43 → 0.33* |
 | baseline → IDRiD | AUC 0.851 → **0.882***, QWK 0.51 → **0.63***, spec 0.74 → **0.95*** |
 | GroupDRO → IDRiD | AUC 0.861 → **0.910***, spec 0.41 → **0.97***, sens 0.88 → 0.78* |
+| 384 px → EyePACS | AUC 0.814 → 0.820, QWK 0.432 → 0.448, ECE 0.191 → **0.141***, sens 0.27 → **0.61***, spec 0.98 → 0.84* |
+| 384 px pooled → IDRiD | AUC 0.912 → **0.942***, spec 0.36 → **0.95***, sens 0.95 → 0.83* |
 
 - **Label-free BN adaptation is the largest single effect in the project.** It moves the operating point back toward the intended trade-off in both directions: up on under-called EyePACS, down on over-called IDRiD. AUC also rises a little everywhere.
 - It matches phase-1 test-batch BN-adapt (EyePACS sens 0.617) without touching the evaluation images. It still misses 90% sensitivity on EyePACS.
+- **Resolution and BN adaptation stack on EyePACS (#26).** With both models BN-adapted, 384 px still beats 224 px: QWK 0.448 vs 0.398 (+0.050*), AUC 0.820 vs 0.804 (+0.016*), ECE −0.027*, specificity +0.029*, at equal sensitivity (0.61). These are the best EyePACS QWK and AUC in the project. On IDRiD the difference is not significant (n = 103). Adding BN *on top of* 384 px moves the operating point (sensitivity +0.34*) but barely changes ranking (AUC +0.006, n.s.).
+- **Pooling still does not help on EyePACS after adaptation.** BN-adapted 384 px pooled ERM is worse than BN-adapted 384 px APTOS-only on QWK (−0.091*) and AUC (−0.014*). On IDRiD it gives the best referable AUC measured (0.942, +0.040* vs BN-adapted 384 px APTOS-only).
 - **No label-free threshold recalibration is claimed.** Few-shot thresholds use N = 10/25/50 labelled target images, with 20 draws each. They are **unreliable at these N**: EyePACS sensitivity is 0.64 ± 0.23, 0.78 ± 0.24 and 0.91 ± 0.07, and single draws reach near-zero sensitivity at N ≤ 25. At N = 50, specificity falls to about 0.39. The limit is ranking (AUC about 0.80), not the threshold.
 
 ### C. Foundation backbones (linear probe, APTOS only)
