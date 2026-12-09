@@ -114,7 +114,8 @@ def predict_run(run: Path, cfg: dict, eval_sets: list[str], tta: str = "none", m
         if tta != "none" and sp == "val":  # validation is only used without TTA (temperature scaling)
             continue
         try:
-            split = data.load_split(ds, sp, cfg["cache_variant"], cfg["cache_size"], limit=limit)
+            split = data.load_split(ds, sp, cfg["cache_variant"], cfg["cache_size"], limit=limit,
+                                    in_memory=cfg.get("in_memory", True))
         except FileNotFoundError:
             print(f"[predict] skip {spec}: cache not found")
             continue
