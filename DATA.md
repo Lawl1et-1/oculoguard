@@ -99,9 +99,32 @@ label shift or label noise rather than model failure.
 
 ## RETFound (phase 2, blocked: issue #10)
 
-RETFound (Zhou et al., *Nature* 2023) weights for colour fundus photos are distributed on
-Hugging Face (`YukunZhou/RETFound_mae_natureCFP`, ~300 M parameters).
-- **Licence:** CC BY-NC 4.0, **non-commercial use only** (per the official repository `rmaphoh/RETFound_MAE`).
-- **Access:** the model is *gated*. Users must register, fill in an access form, and authenticate
-  with a personal token; anonymous download returns HTTP 401. No token was available on this
-  machine, so RETFound was not evaluated. Unofficial mirrors were deliberately not used.
+RETFound (Zhou et al., "A foundation model for generalizable disease detection from retinal images",
+*Nature* 2023), colour-fundus MAE weights. Checked against the official sources on 2026-12-09:
+the code repository `github.com/rmaphoh/RETFound_MAE` (LICENSE file) and the model card
+`huggingface.co/YukunZhou/RETFound_mae_natureCFP`.
+
+- **Licence:** code and weights are both **CC BY-NC 4.0** (Creative Commons Attribution-NonCommercial
+  4.0 International). Use is **non-commercial only**, attribution is required, and the authors ask for
+  the Nature 2023 paper to be cited. This repository is a non-commercial research project, so a
+  probe is permitted under these terms. The weights must never be redistributed through this repository.
+- **Access:** the model is **gated**. You need a Hugging Face account, have to accept the model's
+  conditions and fill in its access form, and wait for approval. Only then can you download it with a
+  personal access token. Anonymous download is refused. Unofficial mirrors are deliberately not used.
+- **File:** `RETFound_mae_natureCFP.pth`, about 3.95 GB (a pickled PyTorch checkpoint; only the
+  encoder weights are loaded, and decoder and mask-token keys are dropped).
+- **Status:** no Hugging Face credential exists on the machine used for this project (checked: no
+  `HF_TOKEN` or `HUGGING_FACE_HUB_TOKEN` environment variable, no cached token file), so RETFound was
+  **not evaluated**. No RETFound number appears anywhere in this repository.
+
+**To run the planned probe once access is granted** (frozen features + logistic regression, same
+APTOS-only training, same locked tests and bootstrap as the other probes; fp32 inference with batch 32 peaked at
+1.45 GB of GPU memory and about 13 min for 15k images with the same ViT-L architecture):
+
+```bash
+# set the token for this shell only; never write it into a file in the repository
+export HF_TOKEN=...            # PowerShell: $env:HF_TOKEN = "..."
+export HF_HOME=D:/path/outside/the/repo/.cache/huggingface   # the 3.95 GB file stays out of Git
+python scripts/foundation_probe.py --backbones retfound_cfp --batch 32
+python scripts/analyze_phase2.py --n-boot 1000                 # adds probe_retfound_cfp to the tables
+```
