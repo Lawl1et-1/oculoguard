@@ -40,8 +40,9 @@ def train(cfg: dict) -> Path:
     save_json(cfg, out / "config.json")
 
     src = cfg["source"]
-    train_split = data.load_split(src, "train", cfg["cache_variant"], cfg["cache_size"], limit=cfg.get("limit"))
-    val_split = data.load_split(src, "val", cfg["cache_variant"], cfg["cache_size"], limit=cfg.get("limit"))
+    mem = cfg.get("in_memory", True)  # False: memory-map large caches instead of loading them into RAM
+    train_split = data.load_split(src, "train", cfg["cache_variant"], cfg["cache_size"], limit=cfg.get("limit"), in_memory=mem)
+    val_split = data.load_split(src, "val", cfg["cache_variant"], cfg["cache_size"], limit=cfg.get("limit"), in_memory=mem)
     print(f"[train] {cfg['name']} seed={cfg['seed']}  train={len(train_split)} val={len(val_split)}")
 
     model = build_model(cfg["arch"], drop_rate=cfg["drop_rate"], pretrained=cfg["pretrained"])
@@ -69,20 +70,28 @@ def train(cfg: dict) -> Path:
         weight = torch.tensor(counts.sum() / (data.NUM_CLASSES * np.maximum(counts, 1)), dtype=torch.float32, device=dev)
 
     best_qwk, history = -np.inf, []
+    t_start = time.time()
+    if dev.type == "cuda":
+        torch.cuda.reset_peak_memory_stats()
     for ep in range(cfg["epochs"]):
         model.train()
         t0, losses = time.time(), []
+        micro = cfg.get("micro_batch") or cfg["batch_size"]  # gradient accumulation when < batch_size
         for xb, yb, _ in data.iterate(train_split, cfg["batch_size"], dev, shuffle=True, g=g_cpu, drop_last=True):
-            x = gpu_ops.prepare_batch(xb, aug=cfg["aug"], norm=cfg["norm"], out_size=cfg["input_size"], g=g_dev)
-            with torch.autocast(dev.type, dtype=torch.float16, enabled=cfg["amp"]):
-                logits = model(x)
-            loss = F.cross_entropy(logits.float(), yb, weight=weight, label_smoothing=cfg.get("label_smoothing", 0.0))
             opt.zero_grad(set_to_none=True)
-            scaler.scale(loss).backward()
+            batch_loss = 0.0
+            for c in range(0, len(yb), micro):
+                x = gpu_ops.prepare_batch(xb[c:c + micro], aug=cfg["aug"], norm=cfg["norm"], out_size=cfg["input_size"], g=g_dev)
+                with torch.autocast(dev.type, dtype=torch.float16, enabled=cfg["amp"]):
+                    logits = model(x)
+                loss = F.cross_entropy(logits.float(), yb[c:c + micro], weight=weight,
+                                       label_smoothing=cfg.get("label_smoothing", 0.0)) * (len(yb[c:c + micro]) / len(yb))
+                scaler.scale(loss).backward()
+                batch_loss += loss.item()
             scaler.step(opt)
             scaler.update()
             sched.step()
-            losses.append(loss.item())
+            losses.append(batch_loss)
 
         val_logits = evaluate_logits(model, val_split, cfg, dev)
         m = metrics.all_metrics(metrics.softmax(val_logits), val_split.labels)
@@ -97,5 +106,7 @@ def train(cfg: dict) -> Path:
               f"auc_ref {m['auc_referable']:.4f} ece {m['ece']:.4f} ({rec['sec']:.0f}s){flag}", flush=True)
         save_json(history, out / "history.json")
 
-    save_json({"best_val_qwk": best_qwk}, out / "train_summary.json")
+    peak = torch.cuda.max_memory_allocated() / 2 ** 30 if dev.type == "cuda" else 0.0
+    save_json({"best_val_qwk": best_qwk, "train_minutes": (time.time() - t_start) / 60,
+               "peak_gpu_mem_gb": peak}, out / "train_summary.json")
     return out
