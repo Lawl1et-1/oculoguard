@@ -39,7 +39,8 @@ from .utils import RUNS_DIR, device, save_json, set_seed
 
 # ----------------------------------------------------------------------------- data
 def load_domain(name: str, split: str, cfg: dict) -> data.Split:
-    sp = data.load_split(name, split, cfg["cache_variant"], cfg["cache_size"], limit=cfg.get("limit"))
+    sp = data.load_split(name, split, cfg["cache_variant"], cfg["cache_size"], limit=cfg.get("limit"),
+                         in_memory=cfg.get("in_memory", True))
     ex = data.PROC_DIR / "exclude_train.csv"
     if split in ("train", "val") and ex.exists():
         bad = set(pd.read_csv(ex).query("dataset == @name")["id"].astype(str))
@@ -170,6 +171,36 @@ def train_dg(cfg: dict) -> Path:
         if disc is not None:
             disc.train()
         xb, yb, db = next(stream)
+        micro = cfg.get("micro_batch") or len(yb)
+        if micro < len(yb):  # gradient accumulation (ERM only: the other methods need the whole batch at once)
+            if method != "erm":
+                raise ValueError("micro_batch < batch_size is only supported for method=erm")
+            opt.zero_grad(set_to_none=True)
+            tot = 0.0
+            for c in range(0, len(yb), micro):
+                xc = gpu_ops.prepare_batch(xb[c:c + micro], aug=cfg["aug"], norm=cfg["norm"], out_size=cfg["input_size"], g=g_dev)
+                lc = F.cross_entropy(model(xc), yb[c:c + micro]) * (len(yb[c:c + micro]) / len(yb))
+                lc.backward()
+                tot += lc.item()
+            opt.step()
+            sched.step()
+            losses.append(tot)
+            if (step + 1) % every == 0 or step + 1 == total:
+                qwks = [eval_qwk(model, v, cfg, dev) for v in vals]
+                sel = float(np.mean(qwks))
+                rec = {"step": step + 1, "train_loss": float(np.mean(losses)), "val_qwk": dict(zip(doms, qwks)),
+                       "selection": sel, "sec": time.time() - t0}
+                history.append(rec)
+                flag = ""
+                if sel > best:
+                    best = sel
+                    torch.save(model.state_dict(), out / "best.pt")
+                    flag = " *"
+                print(f"[dg] step {step + 1:4d} loss {rec['train_loss']:.4f} val qwk "
+                      + " ".join(f"{d}={v:.3f}" for d, v in zip(doms, qwks)) + f" mean={sel:.4f} ({rec['sec']:.0f}s){flag}", flush=True)
+                save_json(history, out / "history.json")
+                losses, t0 = [], time.time()
+            continue
         x = gpu_ops.prepare_batch(xb, aug=cfg["aug"], norm=cfg["norm"], out_size=cfg["input_size"], g=g_dev)
         if ms is not None:
             ms.domains = db
