@@ -1,0 +1,15 @@
+[recal] lodo384_E_erm seed0 BN-adapted on eyepacs_dg pool (4996 unlabelled) -> test n=5000
+[recal] lodo384_E_erm seed1 BN-adapted on eyepacs_dg pool (4996 unlabelled) -> test n=5000
+[recal] lodo384_E_erm seed2 BN-adapted on eyepacs_dg pool (4996 unlabelled) -> test n=5000
+          exp     target                      bn                  threshold_rule    N  sens_mean  sens_sd  sens_min  spec_mean  spec_sd  draws_without_referable  threshold_mean  test_auc_referable
+lodo384_E_erm eyepacs_dg           no adaptation   source val (no target labels)    0      0.204    0.000     0.204      0.981    0.000                        0           0.720                 NaN
+lodo384_E_erm eyepacs_dg           no adaptation             few-shot (20 draws)   10      0.621    0.277     0.198      0.723    0.230                        3           0.206                 NaN
+lodo384_E_erm eyepacs_dg           no adaptation             few-shot (20 draws)   25      0.762    0.238     0.036      0.560    0.280                        0           0.083                 NaN
+lodo384_E_erm eyepacs_dg           no adaptation             few-shot (20 draws)   50      0.873    0.121     0.478      0.438    0.205                        0           0.014                 NaN
+lodo384_E_erm eyepacs_dg           no adaptation whole labelled pool (reference) 4996      0.905    0.000     0.905      0.437    0.000                        0           0.001               0.802
+lodo384_E_erm eyepacs_dg BN-adapted (label-free)   source val (no target labels)    0      0.684    0.000     0.684      0.779    0.000                        0           0.720                 NaN
+lodo384_E_erm eyepacs_dg BN-adapted (label-free)             few-shot (20 draws)   10      0.682    0.234     0.090      0.704    0.196                        3           0.587                 NaN
+lodo384_E_erm eyepacs_dg BN-adapted (label-free)             few-shot (20 draws)   25      0.795    0.225     0.021      0.547    0.243                        0           0.374                 NaN
+lodo384_E_erm eyepacs_dg BN-adapted (label-free)             few-shot (20 draws)   50      0.867    0.114     0.588      0.479    0.220                        0           0.280                 NaN
+lodo384_E_erm eyepacs_dg BN-adapted (label-free) whole labelled pool (reference) 4996      0.895    0.000     0.895      0.490    0.000                        0           0.207               0.806
+[recal] source threshold 0.720 (90% sensitivity on aptos/val, idrid_dg/val)

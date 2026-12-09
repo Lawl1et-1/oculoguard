@@ -1,0 +1,22 @@
+[dg] lodo_E_dann seed=0 method=dann train domains aptos:2530/542, idrid_dg:330/82
+[dg] step   80 loss 1.7630 val qwk aptos=0.789 idrid_dg=0.766 mean=0.7772 (35s) *
+[dg] step  160 loss 1.2570 val qwk aptos=0.823 idrid_dg=0.729 mean=0.7761 (35s)
+[dg] step  240 loss 1.1946 val qwk aptos=0.840 idrid_dg=0.816 mean=0.8281 (35s) *
+[dg] step  320 loss 1.0983 val qwk aptos=0.878 idrid_dg=0.818 mean=0.8478 (35s) *
+[dg] step  400 loss 0.9852 val qwk aptos=0.836 idrid_dg=0.827 mean=0.8314 (35s)
+[dg] step  480 loss 0.9643 val qwk aptos=0.831 idrid_dg=0.718 mean=0.7747 (35s)
+[dg] step  560 loss 0.9158 val qwk aptos=0.861 idrid_dg=0.819 mean=0.8403 (35s)
+[dg] step  640 loss 0.8237 val qwk aptos=0.893 idrid_dg=0.802 mean=0.8471 (35s)
+[dg] step  720 loss 0.8025 val qwk aptos=0.874 idrid_dg=0.842 mean=0.8583 (35s) *
+[dg] step  800 loss 0.7746 val qwk aptos=0.874 idrid_dg=0.849 mean=0.8613 (35s) *
+[dg] step  880 loss 0.7480 val qwk aptos=0.886 idrid_dg=0.863 mean=0.8745 (35s) *
+[dg] step  960 loss 0.7372 val qwk aptos=0.889 idrid_dg=0.893 mean=0.8908 (35s) *
+[dg] step 1040 loss 0.7107 val qwk aptos=0.892 idrid_dg=0.893 mean=0.8923 (35s) *
+[dg] step 1120 loss 0.7018 val qwk aptos=0.880 idrid_dg=0.870 mean=0.8747 (35s)
+[dg] step 1200 loss 0.7281 val qwk aptos=0.885 idrid_dg=0.874 mean=0.8797 (35s)
+[predict] lodo_E_dann/seed0 tta=none eyepacs_dg/trainval: n=4996 acc=0.714
+[predict] lodo_E_dann/seed0 tta=none aptos/val: n=550 acc=0.793
+[predict] lodo_E_dann/seed0 tta=none idrid_dg/val: n=83 acc=0.699
+[predict] lodo_E_dann/seed0 tta=none aptos/test: n=549 acc=0.783
+[predict] lodo_E_dann/seed0 tta=none idrid_dg/test: n=103 acc=0.544
+[predict] lodo_E_dann/seed0 tta=none eyepacs_dg/test: n=5000 acc=0.699

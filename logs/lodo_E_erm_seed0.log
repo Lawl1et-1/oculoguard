@@ -1,0 +1,29 @@
+[dg] lodo_E_erm seed=0 method=erm train domains aptos:2530/542, idrid_dg:330/82
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+D:\rayanportfolio\oculoguard\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in D:\rayanportfolio\oculoguard-wt-lodo\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+D:\rayanportfolio\oculoguard\.venv\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in D:\rayanportfolio\oculoguard-wt-lodo\.cache\huggingface\hub\models--timm--resnet50.tv2_in1k. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+[dg] step   80 loss 1.1317 val qwk aptos=0.798 idrid_dg=0.711 mean=0.7542 (39s) *
+[dg] step  160 loss 0.7263 val qwk aptos=0.835 idrid_dg=0.732 mean=0.7833 (34s) *
+[dg] step  240 loss 0.6092 val qwk aptos=0.837 idrid_dg=0.854 mean=0.8452 (34s) *
+[dg] step  320 loss 0.4824 val qwk aptos=0.882 idrid_dg=0.800 mean=0.8410 (34s)
+[dg] step  400 loss 0.4126 val qwk aptos=0.851 idrid_dg=0.818 mean=0.8345 (34s)
+[dg] step  480 loss 0.3928 val qwk aptos=0.847 idrid_dg=0.787 mean=0.8167 (35s)
+[dg] step  560 loss 0.3338 val qwk aptos=0.878 idrid_dg=0.810 mean=0.8442 (34s)
+[dg] step  640 loss 0.2717 val qwk aptos=0.895 idrid_dg=0.768 mean=0.8316 (35s)
+[dg] step  720 loss 0.2334 val qwk aptos=0.880 idrid_dg=0.846 mean=0.8631 (35s) *
+[dg] step  800 loss 0.2012 val qwk aptos=0.876 idrid_dg=0.841 mean=0.8582 (35s)
+[dg] step  880 loss 0.1738 val qwk aptos=0.885 idrid_dg=0.848 mean=0.8666 (35s) *
+[dg] step  960 loss 0.1763 val qwk aptos=0.882 idrid_dg=0.847 mean=0.8646 (35s)
+[dg] step 1040 loss 0.1775 val qwk aptos=0.889 idrid_dg=0.890 mean=0.8894 (35s) *
+[dg] step 1120 loss 0.1652 val qwk aptos=0.885 idrid_dg=0.877 mean=0.8808 (35s)
+[dg] step 1200 loss 0.1597 val qwk aptos=0.877 idrid_dg=0.870 mean=0.8733 (35s)
+[predict] lodo_E_erm/seed0 tta=none eyepacs_dg/trainval: n=4996 acc=0.689
+[predict] lodo_E_erm/seed0 tta=none aptos/val: n=550 acc=0.795
+[predict] lodo_E_erm/seed0 tta=none idrid_dg/val: n=83 acc=0.675
+[predict] lodo_E_erm/seed0 tta=none aptos/test: n=549 acc=0.789
+[predict] lodo_E_erm/seed0 tta=none idrid_dg/test: n=103 acc=0.505
+[predict] lodo_E_erm/seed0 tta=none eyepacs_dg/test: n=5000 acc=0.678

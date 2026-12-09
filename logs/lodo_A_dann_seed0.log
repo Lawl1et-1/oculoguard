@@ -1,0 +1,22 @@
+[dg] lodo_A_dann seed=0 method=dann train domains eyepacs_dg:4214/742, idrid_dg:330/82
+[dg] step   80 loss 1.6669 val qwk eyepacs_dg=0.095 idrid_dg=0.704 mean=0.3995 (36s) *
+[dg] step  160 loss 1.1308 val qwk eyepacs_dg=0.305 idrid_dg=0.824 mean=0.5644 (35s) *
+[dg] step  240 loss 1.1988 val qwk eyepacs_dg=0.355 idrid_dg=0.843 mean=0.5994 (36s) *
+[dg] step  320 loss 1.1670 val qwk eyepacs_dg=0.259 idrid_dg=0.739 mean=0.4992 (36s)
+[dg] step  400 loss 1.0470 val qwk eyepacs_dg=0.307 idrid_dg=0.812 mean=0.5598 (36s)
+[dg] step  480 loss 0.9787 val qwk eyepacs_dg=0.592 idrid_dg=0.845 mean=0.7185 (36s) *
+[dg] step  560 loss 0.9783 val qwk eyepacs_dg=0.519 idrid_dg=0.843 mean=0.6811 (36s)
+[dg] step  640 loss 0.9018 val qwk eyepacs_dg=0.541 idrid_dg=0.873 mean=0.7072 (36s)
+[dg] step  720 loss 0.8585 val qwk eyepacs_dg=0.491 idrid_dg=0.854 mean=0.6725 (36s)
+[dg] step  800 loss 0.8522 val qwk eyepacs_dg=0.538 idrid_dg=0.883 mean=0.7106 (36s)
+[dg] step  880 loss 0.7192 val qwk eyepacs_dg=0.525 idrid_dg=0.857 mean=0.6906 (36s)
+[dg] step  960 loss 0.7282 val qwk eyepacs_dg=0.615 idrid_dg=0.878 mean=0.7468 (36s) *
+[dg] step 1040 loss 0.7286 val qwk eyepacs_dg=0.529 idrid_dg=0.873 mean=0.7010 (36s)
+[dg] step 1120 loss 0.7729 val qwk eyepacs_dg=0.540 idrid_dg=0.882 mean=0.7109 (36s)
+[dg] step 1200 loss 0.7480 val qwk eyepacs_dg=0.534 idrid_dg=0.880 mean=0.7069 (36s)
+[predict] lodo_A_dann/seed0 tta=none aptos/trainval: n=3113 acc=0.701
+[predict] lodo_A_dann/seed0 tta=none eyepacs_dg/val: n=748 acc=0.785
+[predict] lodo_A_dann/seed0 tta=none idrid_dg/val: n=83 acc=0.675
+[predict] lodo_A_dann/seed0 tta=none aptos/test: n=549 acc=0.703
+[predict] lodo_A_dann/seed0 tta=none idrid_dg/test: n=103 acc=0.631
+[predict] lodo_A_dann/seed0 tta=none eyepacs_dg/test: n=5000 acc=0.767

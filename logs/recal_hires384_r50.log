@@ -1,0 +1,19 @@
+[recal] hires384_r50 seed0 BN-adapted on eyepacs_dg pool (4996 unlabelled) -> test n=5000
+[recal] hires384_r50 seed1 BN-adapted on idrid_dg pool (413 unlabelled) -> test n=103
+[recal] hires384_r50 seed1 BN-adapted on eyepacs_dg pool (4996 unlabelled) -> test n=5000
+[recal] hires384_r50 seed2 BN-adapted on idrid_dg pool (413 unlabelled) -> test n=103
+[recal] hires384_r50 seed2 BN-adapted on eyepacs_dg pool (4996 unlabelled) -> test n=5000
+[recal] skip idrid_dg adapt=False: predictions missing
+[recal] skip eyepacs_dg adapt=False: predictions missing
+         exp     target                      bn                  threshold_rule    N  sens_mean  sens_sd  sens_min  spec_mean  spec_sd  draws_without_referable  threshold_mean  test_auc_referable
+hires384_r50   idrid_dg BN-adapted (label-free)   source val (no target labels)    0      0.734    0.000     0.734      0.897    0.000                        0           0.519                 NaN
+hires384_r50   idrid_dg BN-adapted (label-free)             few-shot (20 draws)   10      0.831    0.090     0.688      0.769    0.188                        0           0.295                 NaN
+hires384_r50   idrid_dg BN-adapted (label-free)             few-shot (20 draws)   25      0.843    0.074     0.719      0.771    0.162                        0           0.246                 NaN
+hires384_r50   idrid_dg BN-adapted (label-free)             few-shot (20 draws)   50      0.847    0.067     0.719      0.781    0.120                        0           0.225                 NaN
+hires384_r50   idrid_dg BN-adapted (label-free) whole labelled pool (reference)  413      0.875    0.000     0.875      0.795    0.000                        0           0.136               0.902
+hires384_r50 eyepacs_dg BN-adapted (label-free)   source val (no target labels)    0      0.612    0.000     0.612      0.844    0.000                        0           0.519                 NaN
+hires384_r50 eyepacs_dg BN-adapted (label-free)             few-shot (20 draws)   10      0.665    0.260     0.055      0.728    0.198                        3           0.373                 NaN
+hires384_r50 eyepacs_dg BN-adapted (label-free)             few-shot (20 draws)   25      0.825    0.212     0.050      0.550    0.210                        0           0.154                 NaN
+hires384_r50 eyepacs_dg BN-adapted (label-free)             few-shot (20 draws)   50      0.902    0.084     0.712      0.463    0.175                        0           0.065                 NaN
+hires384_r50 eyepacs_dg BN-adapted (label-free) whole labelled pool (reference) 4996      0.893    0.000     0.893      0.527    0.000                        0           0.044               0.820
+[recal] source threshold 0.519 (90% sensitivity on aptos/val)

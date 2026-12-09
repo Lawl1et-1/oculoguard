@@ -1,0 +1,22 @@
+[dg] lodo_I_mixstyle seed=1 method=mixstyle train domains aptos:2530/542, eyepacs_dg:4214/742
+[dg] step   80 loss 1.1057 val qwk aptos=0.745 eyepacs_dg=0.350 mean=0.5475 (39s) *
+[dg] step  160 loss 0.7660 val qwk aptos=0.746 eyepacs_dg=0.252 mean=0.4988 (38s)
+[dg] step  240 loss 0.7323 val qwk aptos=0.803 eyepacs_dg=0.490 mean=0.6463 (38s) *
+[dg] step  320 loss 0.7135 val qwk aptos=0.869 eyepacs_dg=0.489 mean=0.6790 (38s) *
+[dg] step  400 loss 0.6903 val qwk aptos=0.857 eyepacs_dg=0.522 mean=0.6898 (38s) *
+[dg] step  480 loss 0.6546 val qwk aptos=0.852 eyepacs_dg=0.440 mean=0.6462 (38s)
+[dg] step  560 loss 0.6008 val qwk aptos=0.868 eyepacs_dg=0.519 mean=0.6932 (38s) *
+[dg] step  640 loss 0.5889 val qwk aptos=0.860 eyepacs_dg=0.437 mean=0.6486 (38s)
+[dg] step  720 loss 0.6055 val qwk aptos=0.882 eyepacs_dg=0.490 mean=0.6858 (38s)
+[dg] step  800 loss 0.5811 val qwk aptos=0.875 eyepacs_dg=0.497 mean=0.6862 (38s)
+[dg] step  880 loss 0.5523 val qwk aptos=0.880 eyepacs_dg=0.501 mean=0.6905 (38s)
+[dg] step  960 loss 0.5582 val qwk aptos=0.886 eyepacs_dg=0.511 mean=0.6983 (38s) *
+[dg] step 1040 loss 0.5480 val qwk aptos=0.887 eyepacs_dg=0.532 mean=0.7091 (38s) *
+[dg] step 1120 loss 0.5237 val qwk aptos=0.889 eyepacs_dg=0.516 mean=0.7024 (38s)
+[dg] step 1200 loss 0.5423 val qwk aptos=0.888 eyepacs_dg=0.501 mean=0.6944 (38s)
+[predict] lodo_I_mixstyle/seed1 tta=none idrid_dg/trainval: n=413 acc=0.630
+[predict] lodo_I_mixstyle/seed1 tta=none aptos/val: n=550 acc=0.818
+[predict] lodo_I_mixstyle/seed1 tta=none eyepacs_dg/val: n=748 acc=0.783
+[predict] lodo_I_mixstyle/seed1 tta=none aptos/test: n=549 acc=0.812
+[predict] lodo_I_mixstyle/seed1 tta=none idrid_dg/test: n=103 acc=0.456
+[predict] lodo_I_mixstyle/seed1 tta=none eyepacs_dg/test: n=5000 acc=0.776

@@ -1,0 +1,28 @@
+[probe] vit_l_mae_in1k aptos/train: 2563 images (138s)
+[probe] vit_l_mae_in1k aptos/val: 550 images (169s)
+[probe] vit_l_mae_in1k aptos/test: 549 images (201s)
+[probe] vit_l_mae_in1k idrid_dg/trainval: 413 images (222s)
+[probe] vit_l_mae_in1k idrid_dg/val: 83 images (227s)
+[probe] vit_l_mae_in1k idrid_dg/test: 103 images (232s)
+[probe] vit_l_mae_in1k eyepacs_dg/trainval: 4996 images (497s)
+[probe] vit_l_mae_in1k eyepacs_dg/val: 748 images (535s)
+[probe] vit_l_mae_in1k eyepacs_dg/test: 5000 images (801s)
+[probe] vit_l_mae_in1k C=0.001: APTOS val QWK 0.8591
+[probe] vit_l_mae_in1k C=0.01: APTOS val QWK 0.8831
+[probe] vit_l_mae_in1k C=0.1: APTOS val QWK 0.8830
+[probe] vit_l_mae_in1k C=1.0: APTOS val QWK 0.8599
+[probe] probe_vit_l_mae_in1k: C=0.01, APTOS val QWK 0.8831
+[probe] vit_l_in21k aptos/train: 2563 images (128s)
+[probe] vit_l_in21k aptos/val: 550 images (156s)
+[probe] vit_l_in21k aptos/test: 549 images (184s)
+[probe] vit_l_in21k idrid_dg/trainval: 413 images (204s)
+[probe] vit_l_in21k idrid_dg/val: 83 images (209s)
+[probe] vit_l_in21k idrid_dg/test: 103 images (214s)
+[probe] vit_l_in21k eyepacs_dg/trainval: 4996 images (466s)
+[probe] vit_l_in21k eyepacs_dg/val: 748 images (504s)
+[probe] vit_l_in21k eyepacs_dg/test: 5000 images (757s)
+[probe] vit_l_in21k C=0.001: APTOS val QWK 0.8311
+[probe] vit_l_in21k C=0.01: APTOS val QWK 0.8763
+[probe] vit_l_in21k C=0.1: APTOS val QWK 0.8544
+[probe] vit_l_in21k C=1.0: APTOS val QWK 0.8377
+[probe] probe_vit_l_in21k: C=0.01, APTOS val QWK 0.8763
