@@ -45,3 +45,63 @@ python scripts/prepare_data.py aptos idrid messidor2 eyepacs      # -> data/proc
 
 Ben Graham normalisation runs on the GPU at training and evaluation time, *after*
 augmentation (see `src/oculoguard/gpu_ops.py`).
+
+## Phase 2: multi-domain splits (issue #9)
+
+For leave-one-domain-out (LODO) training, every dataset has a labelled **training partition**
+(train/val) and a **locked test split**. Locked test splits are never used for training, model
+selection, early stopping, threshold choice or calibration; they are only scored at the end.
+
+| Domain (cache name) | Train | Val | Locked test | Unit of split | Notes |
+|---|---|---|---|---|---|
+| APTOS (`aptos`) | 2,563 | 550 | 549 | image (no patient ids) | phase-1 split, seed 2019 |
+| IDRiD (`idrid_dg`) | 330 | 83 | 103 (official test set) | image (no patient ids) | 80/20 stratified split of the official training set, seed 2026 |
+| EyePACS (`eyepacs_dg`) | 4,248 (2,124 patients) | 748 (374 patients) | 5,000 (4,640 patients; the phase-1 test subset) | **patient** | training partition sampled from patients *not* in the locked test (stratified by worst-eye grade, seed 2026), split train/val by patient |
+
+The phase-1 caches (`idrid` = all 516 IDRiD images, `eyepacs` = the 5k test subset) are unchanged, so
+phase-1 results stay reproducible. When a domain is held out in LODO, the model is evaluated on
+that domain's whole training partition (train + val); the locked tests are scored as well.
+
+### Near-duplicate check (`scripts/dedup_check.py`, `results/duplicates.md`)
+
+All three datasets are compared with each other. Raw thumbnails are useless for this, because
+every fundus photo is a bright disc on black. Instead, a 256-bit hash of the high-passed central
+disc pre-selects candidates, which are then confirmed by correlation of the high-passed central
+region (radius < 0.6, inside even flat-cut fields of view). The threshold (≥ 0.90) was calibrated:
+- random pairs of different images reach 0.69 at the 99.9th percentile;
+- the same image after resizing, JPEG-60 compression and an exposure change has a median of 0.98.
+
+Findings:
+- **APTOS contains 321 near-exact duplicate pairs (≥ 0.98), and 43 of them carry different grades.**
+  This is direct evidence of label noise in the source dataset. 60 of these pairs link an APTOS
+  train/val/unlabelled image with an APTOS test image, so the phase-1 APTOS-test score is slightly optimistic.
+- **IDRiD:** 6 near-exact pairs (3 with different grades); one crosses the official train/test split.
+- **EyePACS:** 8 near-exact pairs, 3 of them across patient-disjoint partitions, i.e. the same image
+  under different patient ids. The 175 lower-tier EyePACS matches were mostly false positives in a
+  visual check (low-contrast photos with similar framing).
+- **Across datasets:** no near-exact copies.
+
+The 82 training-partition images that match a locked-test image at either tier are excluded from
+phase-2 training (conservative: a false positive only costs training data).
+
+### Label harmonisation and noise
+
+All datasets use the 5-grade ICDR scale; *referable DR* is grade ≥ 2 everywhere. The grading
+protocols differ:
+- APTOS: clinicians at a single hospital network
+- IDRiD: experts, with a separate DME grade
+- EyePACS: a large screening programme, labels released without adjudication
+
+The Kaggle EyePACS labels are widely regarded as noisy. This project does not measure their noise
+directly; the only direct evidence here is the conflicting grades found by the duplicate check,
+inside APTOS (43 pairs) and IDRiD (3 pairs). Part of any measured "domain gap" may therefore be
+label shift or label noise rather than model failure.
+
+## RETFound (phase 2, blocked: issue #10)
+
+RETFound (Zhou et al., *Nature* 2023) weights for colour fundus photos are distributed on
+Hugging Face (`YukunZhou/RETFound_mae_natureCFP`, ~300 M parameters).
+- **Licence:** CC BY-NC 4.0, **non-commercial use only** (per the official repository `rmaphoh/RETFound_MAE`).
+- **Access:** the model is *gated*. Users must register, fill in an access form, and authenticate
+  with a personal token; anonymous download returns HTTP 401. No token was available on this
+  machine, so RETFound was not evaluated. Unofficial mirrors were deliberately not used.

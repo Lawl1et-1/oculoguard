@@ -120,12 +120,40 @@ def eyepacs(root: Path) -> pd.DataFrame:
     return attach_paths(d, root / "resized_train")
 
 
+def idrid_dg(root: Path) -> pd.DataFrame:
+    """Phase 2 (issue #9): official IDRiD training set split 80/20 into train/val (stratified,
+    image-level: no patient ids), official test set locked as 'test'."""
+    df = idrid(root)
+    tr = df["source_split"] == "training"
+    split = stratified_split(df.loc[tr, "grade"].values, fracs=(0.8, 0.2, 0.0), seed=2026)
+    df.loc[tr, "split"] = split
+    df.loc[~tr, "split"] = "test"
+    assert (df.loc[tr, "split"] != "test").all()
+    return df
+
+
+def eyepacs_dg(root: Path) -> pd.DataFrame:
+    """Phase 2 (issue #9): patient-disjoint EyePACS training partition (train/val by patient)
+    plus the locked phase-1 5k test subset as 'test'. Carries a patient column."""
+    from oculoguard.data import eyepacs_dg_subset, eyepacs_patient
+    labels = pd.read_csv(root / "trainLabels.csv")
+    dg = eyepacs_dg_subset(labels)
+    te = eyepacs_subset(labels).assign(split="test")
+    te["patient"] = eyepacs_patient(te["image"])
+    d = pd.concat([dg, te], ignore_index=True).rename(columns={"image": "id", "level": "grade"})
+    assert d["id"].is_unique
+    return attach_paths(d, root / "resized_train")
+
+
 def synthetic(root: Path) -> pd.DataFrame:
     d = pd.read_csv(root / "labels.csv")
     return attach_paths(d, root)
 
 
+RAW_FOLDER = {"idrid_dg": "idrid", "eyepacs_dg": "eyepacs"}  # phase-2 datasets reuse the raw downloads
+
 ADAPTERS = {"aptos": aptos, "idrid": idrid, "messidor2": messidor2, "eyepacs": eyepacs,
+            "idrid_dg": idrid_dg, "eyepacs_dg": eyepacs_dg,
             "synth_src": synthetic, "synth_ext": synthetic}
 
 
@@ -139,7 +167,7 @@ def _work(args):
 
 
 def build(name: str, size: int, variants: list[str], workers: int) -> None:
-    root = RAW / name
+    root = RAW / RAW_FOLDER.get(name, name)
     print(f"[prepare] {name} from {root}")
     df = ADAPTERS[name](root)
     out = PROC_DIR / name
