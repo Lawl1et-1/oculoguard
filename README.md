@@ -326,18 +326,34 @@ loss and QWK.
 python -m venv .venv && .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
 pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
-python -m pytest tests -q                              # 6 fast sanity tests
+python -m pytest tests -q                              # 13 unit tests, CPU only, no data (also run by CI)
 
 # 2. data (Kaggle API token in ~/.kaggle/, APTOS competition rules accepted)
-python scripts/download_data.py aptos idrid eyepacs
+python scripts/download_data.py aptos idrid eyepacs   # EyePACS: 5k test subset + 9,996-image phase-2 partition
 python scripts/prepare_data.py aptos idrid eyepacs
 
-# 3. everything (~7 h on a GTX 1660 Ti; restart-safe)
+# 3. phase 1 (~7 h on a GTX 1660 Ti; restart-safe)
 bash scripts/resume_all.sh
 bash scripts/postprocess.sh                            # tables, figures, Grad-CAM, lesion and quality checks
 
-# 4. demo (local only)
+# 4. demo (local only, CPU by default; http://127.0.0.1:7861)
 python app/demo.py --exp baseline_r50
+```
+
+**Phase 2** (about 15 h of GPU time; every step is restart-safe; set `OCULOGUARD_DATA_DIR`,
+`OCULOGUARD_RUNS_DIR` and `OCULOGUARD_LOG_DIR` to run from any checkout):
+
+```bash
+python scripts/prepare_data.py idrid_dg eyepacs_dg --variants crop             # multi-domain partitions, 256 px cache
+python scripts/dedup_check.py                                                  # writes data/processed/exclude_train.csv
+python scripts/prepare_data.py aptos idrid eyepacs idrid_dg eyepacs_dg --size 440 --variants crop
+python scripts/prepare_data.py aptos idrid eyepacs --size 585 --variants crop
+bash scripts/run_hires.sh                             # 384 / 512 px, 3 seeds each        (~2.6 h)
+bash scripts/run_lodo.sh                              # 4 methods x 3 held-out x 3 seeds  (~6.2 h)
+bash scripts/run_phase2_post.sh                       # recalibration, probes, Grad-CAM   (~1 h)
+bash scripts/run_combo.sh                             # 384 px pooled ERM, 3 seeds x 2    (~3 h)
+python scripts/analyze_phase2.py --n-boot 1000        # results/phase2_table.md, phase2_paired.csv, phase2_uncertainty.md
+python scripts/analyze_bn_adapt.py --n-boot 1000      # results/phase2_bn_adapt.md
 ```
 
 A synthetic dataset (`scripts/make_synthetic.py`, `configs/smoke.yaml`) runs the whole pipeline
@@ -351,13 +367,17 @@ Set `amp: true` in `configs/base.yaml` on RTX, T4 or A100 GPUs.
 
 ```
 src/oculoguard/   preprocess, gpu_ops (augmentation + normalisation), data, models, train,
-                  predict (TTA), ssl (SimCLR), metrics, gradcam
-configs/          one YAML per experiment (inherits base.yaml)
-scripts/          download, prepare, run_train, run_ssl, run_all / resume_all, postprocess, analyze,
+                  predict (TTA), ssl (SimCLR), dg (multi-domain ERM / GroupDRO / MixStyle / DANN),
+                  metrics, gradcam
+configs/          one YAML per experiment (inherits base.yaml); configs/dg/ for leave-one-domain-out
+scripts/          phase 1: download, prepare, run_train, run_ssl, run_all / resume_all, postprocess, analyze,
                   gradcam_analysis, gradcam_lesions, quality_analysis, readme_tables, figure scripts
-app/demo.py       Gradio demo (prediction + uncertainty + Grad-CAM)
-results/          tables (markdown + csv)       figures/   plots
-DATA.md  DECISIONS.md
+                  phase 2: dedup_check, run_hires, run_dg / run_lodo, recalibrate, foundation_probe,
+                  run_combo, run_phase2_post, analyze_phase2, analyze_bn_adapt
+app/              demo.py (FastAPI) + static/index.html: the "Shift Lab" page (prediction, uncertainty, Grad-CAM)
+tests/            unit tests (metrics, data, DG components, recalibration); .github/workflows/tests.yml runs them
+results/          tables (markdown + csv)       figures/   plots       logs/   per-run training logs
+DATA.md  DECISIONS.md  MORNING_SUMMARY.md
 ```
 
 ## Ethics and intended use
