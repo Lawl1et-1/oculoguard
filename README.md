@@ -330,7 +330,7 @@ loss and QWK.
 
 ## Demo
 
-`python app/demo.py --exp baseline_r50` serves the **Shift Lab** page locally on http://127.0.0.1:7861. It runs on the CPU, and photos stay on this computer.
+`python app/demo.py --exp baseline_r50` serves the **Shift Lab** page locally on http://127.0.0.1:7861. It runs on the CPU, works fully offline (the two fonts are bundled, see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)), and photos stay on this computer.
 Pick a photo, then degrade the camera that took it (defocus, resolution, exposure, colour cast, noise, cropped field of view). The five APTOS models read it again live: referable-DR probability against the APTOS threshold, grade probabilities, disagreement compared with each hospital, and a Grad-CAM view.
 
 Two switches sit in the top-right corner:
@@ -338,7 +338,7 @@ Two switches sit in the top-right corner:
 - **Light / dark theme.** It follows the system setting until you pick one, and remembers your choice. The photos and Grad-CAM maps are never recoloured.
 - **EN | FR.** It opens in French if the browser is French, otherwise in English, remembers your choice and switches without reloading. Medical terms follow French usage (stade, orientation, RD).
 
-Every string is in one dictionary inside `app/static/index.html`. `tests/test_demo_i18n.py` checks that each key has both languages and is used by the page, that placeholders and proper nouns match, the exact disclaimer wording, and that there are no hard-coded colours and no new external requests. Visual checks are in [app/CHECKLIST.md](app/CHECKLIST.md); design choices are UI-1 to UI-13 in DECISIONS.md.
+Every string is in one dictionary inside `app/static/index.html`. `tests/test_demo_i18n.py` checks that each key has both languages and is used by the page, that placeholders and proper nouns match, the exact disclaimer wording, and that there are no hard-coded colours and no external requests at all. Visual checks are in [app/CHECKLIST.md](app/CHECKLIST.md); design choices are UI-1 to UI-13 in DECISIONS.md.
 
 ## Reproduce
 

@@ -25,7 +25,7 @@ width and at a phone width (about 375 px, e.g. the browser's device toolbar).
 - [ ] A screen reader announces "Dark theme, toggle button, pressed / not pressed" and "English / Français, toggle button".
 
 **Privacy**
-- [ ] DevTools → Network: the only request outside 127.0.0.1 is the Google Fonts stylesheet and font files. Uploading a photo sends it only to `/api/upload` on 127.0.0.1.
+- [ ] DevTools → Network: every request goes to 127.0.0.1 (page, /fonts, /api), none elsewhere. With the network cable or Wi-Fi off, the page still renders in Archivo and Atkinson Hyperlegible. Uploading a photo sends it only to `/api/upload` on 127.0.0.1.
 
 **Errors**
 - [ ] Uploading a non-image file shows the upload error in the current language, and switching language re-translates it.
