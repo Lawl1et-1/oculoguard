@@ -31,7 +31,7 @@ width and at a phone width (about 375 px, e.g. the browser's device toolbar).
 - [ ] Uploading a non-image file shows the upload error in the current language, and switching language re-translates it.
 
 **Static preview (`docs/`)**
-- [ ] `python -m http.server -d docs`, then open http://127.0.0.1:8000. The "Static preview" banner is visible, there are 5 IDRiD photos, and there is no upload.
+- [ ] `python -m http.server -d docs`, then open http://127.0.0.1:8000. The disclaimer is at the top, there are 5 IDRiD photos, and there is no upload. The intro says readings were made in advance. One small "Static preview" line sits below the footer, and "More info" expands and collapses it by mouse and keyboard.
 - [ ] Each slider snaps to 5 positions, and moving one resets the others. The readings change, and the Photo / "What the models see" / Evidence views all open with a click.
 - [ ] The IDRiD credit (with DOI links and CC BY 4.0) is at the bottom, in both languages.
 - [ ] DevTools → Network: every request goes to the same folder.

@@ -206,12 +206,16 @@
   .warn { font-size: 14.5px; margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--haem); background: var(--card); }
   .warn.calm { border-left-color: var(--reticle); }
 
-  /* static preview (docs/): banner on top, attribution at the bottom */
-  .previewbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 22px; padding: 12px 16px;
-                border: 1.5px dashed var(--fundus-text); border-radius: 10px; background: var(--card); font-size: 14.5px; color: var(--ink); }
-  .previewbar[hidden], .attrib[hidden] { display: none; }
-  .previewbar strong { font: 800 12.5px/1.2 var(--display); font-stretch: 112%; letter-spacing: .12em; text-transform: uppercase; color: var(--fundus-text); }
-  .attrib { margin: 12px 0 0; font-size: 13px; color: var(--muted); max-width: 90ch; }
+  /* static preview (docs/): one discreet line at the end of the page, details on demand */
+  .previewline { margin: 14px 0 0; font-size: 12.5px; color: var(--muted); }
+  .previewline[hidden], .previewline [hidden], .attrib[hidden] { display: none; }
+  .previewline p { margin: 0; }
+  .previewline strong { font-weight: 700; color: var(--fundus-text); margin-right: .3em; }
+  .previewline .more { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: var(--ink); white-space: nowrap;
+                       text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  .previewline .more:hover { color: var(--optotype); text-decoration-thickness: 2px; }
+  .previewline .note { margin-top: 6px; max-width: 75ch; }
+  .attrib { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); max-width: 90ch; }
   .attrib a { color: var(--ink); text-underline-offset: 2px; }
   .attrib a:hover { color: var(--optotype); text-decoration-thickness: 2px; }
 
@@ -250,11 +254,6 @@
     </div>
   </div>
 
-  <aside class="previewbar" id="previewbar" hidden>
-    <strong data-i18n="preview.badge">Static preview</strong>
-    <span id="previewnote" data-i18n="preview.note"></span>
-  </aside>
-
   <header class="hero">
     <div class="chart" id="chart" role="img" data-i18n-aria="chart.aria">
       <div class="line" aria-hidden="true"><span class="acuity" data-i18n="acuity.1">20/200</span><p class="opt l1" data-i18n="chart.l1">SHIFT</p></div>
@@ -266,7 +265,7 @@
     <div class="intro">
       <h1 class="vh" data-i18n="doc.title">OculoGuard Shift Lab</h1>
       <p class="lede" data-i18n="intro.lede">Five models trained to grade diabetic retinopathy on photos from one hospital in India, looked at with photos from other clinics.</p>
-      <p data-i18n="intro.p2">Pick a photo, then change the camera that took it. Every change is read again by all five models.</p>
+      <p id="intro2" data-i18n="intro.p2">Pick a photo, then change the camera that took it. Every change is read again by all five models.</p>
       <p class="caveat" data-i18n="disclaimer">A research prototype, not a medical device. It must not be used to diagnose, screen or triage anyone.</p>
     </div>
   </header>
@@ -319,6 +318,11 @@
   </main>
 
   <footer data-i18n="footer">Models: ResNet50 trained on APTOS 2019 only, five random seeds. Threshold: 90% sensitivity on APTOS validation photos. Measured on public data, accuracy drops sharply at other clinics (see the project README). Photos stay on this computer; nothing is sent anywhere.</footer>
+  <div class="previewline" id="previewbar" hidden>
+    <p><strong data-i18n="preview.badge">Static preview:</strong><span id="previewshort" data-i18n="preview.short"></span>
+      <button type="button" class="more" id="previewmore" aria-expanded="false" aria-controls="previewnote" data-i18n="preview.more">More info</button></p>
+    <p class="note" id="previewnote" data-i18n="preview.note" hidden></p>
+  </div>
   <p class="attrib" id="attrib" hidden><span data-i18n="preview.photos"></span>
     <a href="https://doi.org/10.21227/H25W98" data-i18n="cite.dataset"></a><span data-i18n="preview.paper"></span> <a href="https://doi.org/10.3390/data3030025" data-i18n="cite.paper"></a>.
     <span data-i18n="preview.licence"></span> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license" data-i18n="cite.licence"></a>.
@@ -420,8 +424,12 @@
 
   "footer": { "en": "Models: ResNet50 trained on APTOS 2019 only, five random seeds. Threshold: 90% sensitivity on APTOS validation photos. Measured on public data, accuracy drops sharply at other clinics (see the project README). Photos stay on this computer; nothing is sent anywhere.", "fr": "Modèles : ResNet50 entraînés uniquement sur APTOS 2019, cinq graines aléatoires. Seuil : 90 % de sensibilité sur les photos de validation APTOS. Mesurée sur des données publiques, la précision chute fortement dans d’autres cliniques (voir le README du projet). Les photos restent sur cet ordinateur ; rien n’est envoyé nulle part." },
 
-  "preview.badge": { "en": "Static preview", "fr": "Aperçu statique" },
-  "preview.note": { "en": "Nothing runs here: the readings were computed in advance by the same five models for {n} IDRiD photos. Each camera setting moves on its own, between five precomputed positions. The live demo, with your own photos, runs on your computer (python app/demo.py).", "fr": "Rien n’est calculé ici : les lectures ont été calculées à l’avance par les mêmes cinq modèles pour {n} photos IDRiD. Chaque réglage de l’appareil se déplace seul, entre cinq positions précalculées. La démo en direct, avec vos propres photos, tourne sur votre ordinateur (python app/demo.py)." },
+  "preview.badge": { "en": "Static preview:", "fr": "Aperçu statique :" },
+  "preview.short": { "en": "precomputed results on {n} IDRiD photos. Live demo with your own photos: run python app/demo.py", "fr": "résultats précalculés sur {n} photos IDRiD. Démo en direct avec vos photos : lancez python app/demo.py" },
+  "preview.more": { "en": "More info", "fr": "En savoir plus" },
+  "preview.less": { "en": "Less info", "fr": "Masquer" },
+  "preview.note": { "en": "Nothing is computed in this page. Every reading was produced in advance by the same five models, through the live demo's own code. Each camera setting moves on its own between five precomputed positions; combining settings or reading your own photos needs the live demo, which runs on your computer.", "fr": "Rien n’est calculé dans cette page. Chaque lecture a été produite à l’avance par les mêmes cinq modèles, avec le code de la démo en direct. Chaque réglage de l’appareil se déplace seul, entre cinq positions précalculées ; combiner les réglages ou lire vos propres photos demande la démo en direct, qui tourne sur votre ordinateur." },
+  "intro.p2.preview": { "en": "Pick a photo, then change the camera that took it. In this static preview, each change shows a reading made in advance by all five models.", "fr": "Choisissez une photo, puis changez l’appareil qui l’a prise. Dans cet aperçu statique, chaque modification affiche une lecture faite à l’avance par les cinq modèles." },
   "preview.photos": { "en": "Photos: Indian Diabetic Retinopathy Image Dataset (IDRiD), P. Porwal et al.,", "fr": "Photos : Indian Diabetic Retinopathy Image Dataset (IDRiD), P. Porwal et al.," },
   "preview.paper": { "en": "; described in ", "fr": " ; décrit dans " },
   "preview.licence": { "en": "Licence:", "fr": "Licence :" },
@@ -720,9 +728,17 @@ function render(r) {
   $("theme").addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true));
   document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
   document.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-  if (PREVIEW) {
-    $("previewnote").dataset.i18nVars = JSON.stringify({ n: PREVIEW.meta.gallery.length });
+  if (PREVIEW) {   // a discreet line at the end of the page; the intro says the readings were made in advance
+    $("previewshort").dataset.i18nVars = JSON.stringify({ n: PREVIEW.meta.gallery.length });
+    $("intro2").dataset.i18n = "intro.p2.preview";
     $("previewbar").hidden = false; $("attrib").hidden = false;
+    $("previewmore").addEventListener("click", () => {
+      const b = $("previewmore"), open = b.getAttribute("aria-expanded") !== "true";
+      b.setAttribute("aria-expanded", String(open));
+      b.dataset.i18n = open ? "preview.less" : "preview.more";
+      b.textContent = t(b.dataset.i18n);
+      $("previewnote").hidden = !open;
+    });
   }
   if (window.matchMedia) {   // follow the system setting until the user picks a theme
     const mq = window.matchMedia("(prefers-color-scheme: dark)");

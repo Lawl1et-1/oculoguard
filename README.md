@@ -341,7 +341,7 @@ Two switches sit in the top-right corner:
 **Static preview** (`docs/`, issue #37): the same page with no server.
 - It uses readings computed in advance by the same five models for 5 IDRiD photos (CC BY 4.0, credited on the page and in [docs/ATTRIBUTION.md](docs/ATTRIBUTION.md)). There are no APTOS or EyePACS images, whose terms forbid redistribution.
 - The sliders step through 5 precomputed positions, one setting at a time, and there is no upload.
-- A "Static preview" banner says so in both languages, and the research-prototype disclaimer is kept.
+- One small line at the end of the page, in both languages, says it is a static preview and points to the live demo; a "More info" toggle explains the rest. The intro sentence says the readings were made in advance, and the research-prototype disclaimer stays at the top.
 - Open `docs/index.html` with any static file server (for example `python -m http.server -d docs`). It is ready for GitHub Pages ("Deploy from branch: master /docs") but **not published**.
 - Rebuild it with `python scripts/build_static_preview.py` (about 3 min on a CPU), or with `--page-only` after editing the page.
 
