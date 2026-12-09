@@ -3,7 +3,8 @@
     python scripts/analyze_phase2.py [--n-boot 1000]
 
 Models
-  baseline_r50 (APTOS only, 224 px), hires384_r50 / hires512_r50 (APTOS only), and the LODO
+  baseline_r50 (APTOS only, 224 px), hires384_r50 / hires512_r50 (APTOS only), linear probes
+  probe_<backbone> (APTOS only, one seed; frozen features + logistic regression), and the LODO
   models lodo_<T>_<method> trained on the two domains other than T.
 Evaluation sets per held-out target T
   T/trainval  : T's whole labelled training partition (the LODO held-out evaluation)
@@ -135,6 +136,7 @@ def main(a):
     res = ROOT / "results"
     res.mkdir(exist_ok=True)
     exps = [e for e in ("baseline_r50", "hires384_r50", "hires512_r50") if seeds_of(e)]
+    exps += sorted(p.name for p in RUNS_DIR.glob("probe_*") if seeds_of(p.name))  # linear probes (seed 0 only)
     lodo = sorted(p.name for p in RUNS_DIR.glob("lodo*_*") if seeds_of(p.name))
     rows, cache = [], {}
     for target in ("eyepacs_dg", "idrid_dg", "aptos"):
