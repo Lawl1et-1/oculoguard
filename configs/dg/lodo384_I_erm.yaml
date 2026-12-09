@@ -1,0 +1,12 @@
+# Issue #20: pooled ERM at 384 px (resolution + multi-domain combined). Same protocol as lodo_I_erm.
+_base_: base_dg.yaml
+name: lodo384_I_erm
+method: erm
+held_out: idrid_dg
+train_domains: [aptos, eyepacs_dg]
+cache_size: 440
+input_size: 384
+micro_batch: 16
+eval_batch_size: 16
+in_memory: false
+eval_sets: [idrid_dg/trainval, aptos/val, eyepacs_dg/val, aptos/test, idrid_dg/test, eyepacs_dg/test]

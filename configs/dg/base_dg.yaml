@@ -1,0 +1,13 @@
+# Leave-one-domain-out (issue #15). Same backbone, preprocessing, augmentation, resolution and
+# optimiser as baseline_r50; differences: multi-domain balanced batches and the DG method.
+_base_: ../base.yaml
+steps: 1200                 # = 15 x 80, same number of optimiser steps as the baseline
+warmup_steps: 80
+eval_every: 80
+batch_size: 32              # split equally across training domains
+mc_samples: 20
+tta_modes: [none]
+groupdro_eta: 0.01
+mixstyle_p: 0.5
+mixstyle_alpha: 0.1
+dann_lambda: 0.1
