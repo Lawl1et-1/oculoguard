@@ -206,6 +206,15 @@
   .warn { font-size: 14.5px; margin: 14px 0 0; padding: 10px 14px; border-left: 3px solid var(--haem); background: var(--card); }
   .warn.calm { border-left-color: var(--reticle); }
 
+  /* static preview (docs/): banner on top, attribution at the bottom */
+  .previewbar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; margin: 0 0 22px; padding: 12px 16px;
+                border: 1.5px dashed var(--fundus-text); border-radius: 10px; background: var(--card); font-size: 14.5px; color: var(--ink); }
+  .previewbar[hidden], .attrib[hidden] { display: none; }
+  .previewbar strong { font: 800 12.5px/1.2 var(--display); font-stretch: 112%; letter-spacing: .12em; text-transform: uppercase; color: var(--fundus-text); }
+  .attrib { margin: 12px 0 0; font-size: 13px; color: var(--muted); max-width: 90ch; }
+  .attrib a { color: var(--ink); text-underline-offset: 2px; }
+  .attrib a:hover { color: var(--optotype); text-decoration-thickness: 2px; }
+
   footer { margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--rule); font-size: 13.5px; color: var(--muted); max-width: 90ch; }
   .err { color: var(--haem); font-weight: 700; }
   .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -240,6 +249,11 @@
       <button type="button" data-lang="fr" lang="fr" aria-label="Français" aria-pressed="false">FR</button>
     </div>
   </div>
+
+  <aside class="previewbar" id="previewbar" hidden>
+    <strong data-i18n="preview.badge">Static preview</strong>
+    <span id="previewnote" data-i18n="preview.note"></span>
+  </aside>
 
   <header class="hero">
     <div class="chart" id="chart" role="img" data-i18n-aria="chart.aria">
@@ -305,6 +319,10 @@
   </main>
 
   <footer data-i18n="footer">Models: ResNet50 trained on APTOS 2019 only, five random seeds. Threshold: 90% sensitivity on APTOS validation photos. Measured on public data, accuracy drops sharply at other clinics (see the project README). Photos stay on this computer; nothing is sent anywhere.</footer>
+  <p class="attrib" id="attrib" hidden><span data-i18n="preview.photos"></span>
+    <a href="https://doi.org/10.21227/H25W98" data-i18n="cite.dataset"></a><span data-i18n="preview.paper"></span> <a href="https://doi.org/10.3390/data3030025" data-i18n="cite.paper"></a>.
+    <span data-i18n="preview.licence"></span> <a href="https://creativecommons.org/licenses/by/4.0/" rel="license" data-i18n="cite.licence"></a>.
+    <span data-i18n="preview.changes"></span></p>
 </div>
 
 <!-- Every user-visible string, keyed: { key: { en, fr } }. {name} marks a value filled in at run time.
@@ -402,6 +420,16 @@
 
   "footer": { "en": "Models: ResNet50 trained on APTOS 2019 only, five random seeds. Threshold: 90% sensitivity on APTOS validation photos. Measured on public data, accuracy drops sharply at other clinics (see the project README). Photos stay on this computer; nothing is sent anywhere.", "fr": "Modèles : ResNet50 entraînés uniquement sur APTOS 2019, cinq graines aléatoires. Seuil : 90 % de sensibilité sur les photos de validation APTOS. Mesurée sur des données publiques, la précision chute fortement dans d’autres cliniques (voir le README du projet). Les photos restent sur cet ordinateur ; rien n’est envoyé nulle part." },
 
+  "preview.badge": { "en": "Static preview", "fr": "Aperçu statique" },
+  "preview.note": { "en": "Nothing runs here: the readings were computed in advance by the same five models for {n} IDRiD photos. Each camera setting moves on its own, between five precomputed positions. The live demo, with your own photos, runs on your computer (python app/demo.py).", "fr": "Rien n’est calculé ici : les lectures ont été calculées à l’avance par les mêmes cinq modèles pour {n} photos IDRiD. Chaque réglage de l’appareil se déplace seul, entre cinq positions précalculées. La démo en direct, avec vos propres photos, tourne sur votre ordinateur (python app/demo.py)." },
+  "preview.photos": { "en": "Photos: Indian Diabetic Retinopathy Image Dataset (IDRiD), P. Porwal et al.,", "fr": "Photos : Indian Diabetic Retinopathy Image Dataset (IDRiD), P. Porwal et al.," },
+  "preview.paper": { "en": "; described in ", "fr": " ; décrit dans " },
+  "preview.licence": { "en": "Licence:", "fr": "Licence :" },
+  "preview.changes": { "en": "Changes: cropped to the retina, resized, and altered by the simulated camera.", "fr": "Modifications : recadrées sur la rétine, redimensionnées et altérées par l’appareil simulé." },
+  "cite.dataset": { "en": "IEEE DataPort 2018, doi:10.21227/H25W98", "fr": "IEEE DataPort 2018, doi:10.21227/H25W98" },
+  "cite.paper": { "en": "Data 3(3):25, 2018", "fr": "Data 3(3):25, 2018" },
+  "cite.licence": { "en": "CC BY 4.0", "fr": "CC BY 4.0" },
+
   "err.server": { "en": "The model server is not answering. Start it with python app/demo.py.", "fr": "Le serveur des modèles ne répond pas. Lancez-le avec python app/demo.py." },
   "err.upload": { "en": "That file could not be read as an image. Use a JPEG or PNG fundus photo.", "fr": "Ce fichier n’a pas pu être lu comme une image. Utilisez une photo de fond d’œil au format JPEG ou PNG." },
   "err.unknown": { "en": "Unknown photo. Pick one from the tray or upload it again.", "fr": "Photo inconnue. Choisissez-en une dans la liste ou importez-la à nouveau." },
@@ -420,6 +448,9 @@ const CONTROLS = [
   { key: "fov_cut", min: 0, max: 0.2, step: 0.01, fmt: v => pct(v) },
 ];
 const HOSPITALS = { aptos: "APTOS", idrid: "IDRiD", eyepacs: "EyePACS" };
+// static preview (docs/): preview-data.js sets window.OG_PREVIEW = { meta, levels, readings }; no server, no upload
+const PREVIEW = window.OG_PREVIEW || null;
+const DEFAULTS = Object.fromEntries(CONTROLS.map(c => [c.key, c.value ?? 0]));
 const state = { meta: null, photo: null, view: "photo", camera: {}, images: null, req: 0, last: null, err: null };
 const $ = id => document.getElementById(id);
 const root = document.documentElement;
@@ -504,20 +535,33 @@ function buildRing() {
   svg.innerHTML = s;
 }
 
+function setControl(c, x) {
+  state.camera[c.key] = x;
+  const lv = PREVIEW && PREVIEW.levels[c.key];
+  $(`c-${c.key}`).value = lv ? lv.indexOf(x) : x;
+  $(`o-${c.key}`).textContent = c.fmt(x);
+}
+
 function buildControls() {
   const box = $("controls");
   for (const c of CONTROLS) {
-    const v = c.value ?? 0; state.camera[c.key] = v;
+    const lv = PREVIEW && PREVIEW.levels[c.key];
     const d = document.createElement("div"); d.className = "ctl";
+    const range = lv ? `min="0" max="${lv.length - 1}" step="1"` : `min="${c.min}" max="${c.max}" step="${c.step}"`;
     d.innerHTML = `<label for="c-${c.key}"><span data-i18n="ctl.${c.key}"></span><output id="o-${c.key}"></output></label>
-      <input type="range" id="c-${c.key}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v}">`;
+      <input type="range" id="c-${c.key}" ${range}>`;
     box.appendChild(d);
+    setControl(c, DEFAULTS[c.key]);
     const inp = d.querySelector("input");
-    inp.addEventListener("input", () => { const x = parseFloat(inp.value); state.camera[c.key] = x; $(`o-${c.key}`).textContent = c.fmt(x); mirrorChart(); });
+    inp.addEventListener("input", () => {
+      const x = lv ? lv[parseInt(inp.value, 10)] : parseFloat(inp.value);
+      if (lv) for (const o of CONTROLS) if (o !== c && state.camera[o.key] !== DEFAULTS[o.key]) setControl(o, DEFAULTS[o.key]);
+      state.camera[c.key] = x; $(`o-${c.key}`).textContent = c.fmt(x); mirrorChart();
+    });
     inp.addEventListener("change", analyse);
   }
   $("reset").addEventListener("click", () => {
-    for (const c of CONTROLS) { const v = c.value ?? 0; state.camera[c.key] = v; $(`c-${c.key}`).value = v; $(`o-${c.key}`).textContent = c.fmt(v); }
+    for (const c of CONTROLS) setControl(c, DEFAULTS[c.key]);
     mirrorChart(); analyse();
   });
 }
@@ -545,6 +589,7 @@ function buildTray() {
     }
     tray.appendChild(sec);
   }
+  if (PREVIEW) { applyI18n(); return; }       // static preview: no upload (nothing could read it)
   const up = document.createElement("div"); up.className = "group";
   up.innerHTML = `<h2><span data-i18n="upload.h"></span> <span class="src" data-i18n="upload.src"></span></h2><div class="thumbs">
       <input type="file" id="file" accept="image/*" data-i18n-aria="upload.aria">
@@ -577,8 +622,20 @@ function choose(id) {
   analyse();
 }
 
+// the precomputed reading for the current photo and camera: "base", or "<setting>:<position index>"
+function previewReading() {
+  const moved = CONTROLS.find(c => state.camera[c.key] !== DEFAULTS[c.key]);
+  const key = moved ? `${moved.key}:${PREVIEW.levels[moved.key].indexOf(state.camera[moved.key])}` : "base";
+  return (PREVIEW.readings[state.photo] || {})[key] || null;
+}
+
 async function analyse() {
   if (!state.photo) return;
+  if (PREVIEW) {
+    const r = previewReading();
+    if (!r) { showError("err.unknown"); return; }
+    state.err = null; state.last = r; render(r); return;
+  }
   const my = ++state.req;
   $("lab").classList.add("busy");
   try {
@@ -661,6 +718,11 @@ function render(r) {
   buildRing(); buildControls();
   $("theme").addEventListener("click", () => setTheme(root.getAttribute("data-theme") === "dark" ? "light" : "dark", true));
   document.querySelectorAll(".langs button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang, true)));
+  document.querySelectorAll(".views button").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+  if (PREVIEW) {
+    $("previewnote").dataset.i18nVars = JSON.stringify({ n: PREVIEW.meta.gallery.length });
+    $("previewbar").hidden = false; $("attrib").hidden = false;
+  }
   if (window.matchMedia) {   // follow the system setting until the user picks a theme
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const follow = e => { if (!storedTheme()) setTheme(e.matches ? "dark" : "light", false); };
@@ -669,9 +731,12 @@ function render(r) {
   let rz = 0; window.addEventListener("resize", () => { cancelAnimationFrame(rz); rz = requestAnimationFrame(fitChart); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitChart);
   setLang(lang(), false);
-  try {
-    state.meta = await (await fetch("/api/meta")).json();
-  } catch { showError("err.server"); return; }
+  if (PREVIEW) state.meta = PREVIEW.meta;
+  else {
+    try {
+      state.meta = await (await fetch("/api/meta")).json();
+    } catch { showError("err.server"); return; }
+  }
   buildTray();
   const first = state.meta.gallery.find(g => g.hospital === "idrid" && g.grade >= 2) || state.meta.gallery[0];
   if (first) choose(first.id);

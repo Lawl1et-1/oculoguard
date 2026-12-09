@@ -122,10 +122,18 @@ def test_colours_come_from_theme_variables():
     assert not stray, f"hard-coded colours outside the theme variables: {stray}"
 
 
+LINK_HOSTS = ("https://doi.org/", "https://creativecommons.org/")   # citation links only (attribution)
+
+
 def test_no_external_requests():
-    """The page works fully offline: no outside host at all (fonts are bundled), no external scripts."""
-    urls = sorted(set(re.findall(r"https?://[^\s\"'<>)]+", HTML)))
-    assert not urls, f"external URLs in the page: {urls}"
+    """The page works fully offline: nothing is loaded from outside (fonts are bundled, no scripts, no images).
+    The only outside URLs allowed are plain citation links (<a href>) for the dataset attribution."""
+    anchors = set(re.findall(r'<a\s[^>]*href="(https?://[^"]+)"', HTML))
+    urls = set(re.findall(r"https?://[^\s\"'<>)]+", HTML))
+    loaded = sorted(urls - anchors)
+    assert not loaded, f"external URLs loaded by the page: {loaded}"
+    bad_links = sorted(u for u in anchors if not u.startswith(LINK_HOSTS))
+    assert not bad_links, f"links outside the citation allow-list: {bad_links}"
     assert not re.search(r"<script[^>]+src=", HTML), "no external or extra script files"
 
 
